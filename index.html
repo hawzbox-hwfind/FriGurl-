@@ -18,7 +18,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-
 .callOverlay{position:fixed;inset:0;background:#000;z-index:200;display:flex;flex-direction:column}
 </style></head><body>
 
-<!-- SPLASH - YOUR CLOUDINARY VIDEO - 1.16MB FAST LOADING -->
+<!-- SPLASH - YOUR BEACH VIDEO -->
 <div id="splash" style="position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px;text-align:center;overflow:hidden;background:#000">
   <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt="">
   <video id="splashVideo" autoplay muted loop playsinline preload="auto" poster="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000">
@@ -33,8 +33,22 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-
   </div>
 </div>
 
-<!-- LOGIN -->
-<div id="loginPage" class="overlay hidden" style="background:#fff"><div style="background:#000;border:3px solid #ffd700;border-radius:28px;padding:12px 24px;font-size:30px;font-weight:900;color:#ff5ce1">Fri<span style="color:#ffd700">Gurl</span></div><h2 style="color:#222">Welcome</h2><input id="phone" placeholder="Phone Number +234..."><input id="nameInput" placeholder="Your Name"><button class="gradientBtn" onclick="login()">Continue • Get 250 Free Coins</button></div>
+<!-- LOGIN / WELCOME - SAME VIDEO BACKGROUND NOW -->
+<div id="loginPage" class="overlay hidden" style="background:#000;overflow:hidden">
+  <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt="">
+  <video id="loginVideo" autoplay muted loop playsinline preload="auto" poster="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000">
+    <source src="https://res.cloudinary.com/njtm5k0o/video/upload/v1795973564/c4pinterest_1121396376007846921__1795970452616_Pinterest_video_1121396376007846921_MP4_720x1280.mp4" type="video/mp4">
+  </video>
+  <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.25),rgba(0,0,0,.55) 60%,rgba(0,0,0,.85))"></div>
+  <div style="position:relative;z-index:2;width:100%;max-width:360px;background:rgba(255,255,255,.96);border-radius:24px;padding:24px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35)">
+    <div style="background:#000;border:3px solid #ffd700;border-radius:28px;padding:12px 24px;font-size:30px;font-weight:900;color:#ff5ce1;display:inline-block">Fri<span style="color:#ffd700">Gurl</span></div>
+    <h2 style="color:#222;margin:16px 0 12px">Welcome</h2>
+    <input id="phone" placeholder="Phone Number +234...">
+    <input id="nameInput" placeholder="Your Name">
+    <button class="gradientBtn" onclick="login()">Continue • Get 250 Free Coins</button>
+    <p style="color:#888;font-size:12px;margin:12px 0 0">By continuing you agree to our Terms & Privacy Policy</p>
+  </div>
+</div>
 
 <!-- MAIN -->
 <div id="mainApp" class="hidden">
@@ -67,8 +81,8 @@ let girls=[
 let extra=JSON.parse(localStorage.getItem('frigurl_hosts')||'[]');girls=[...extra.map(h=>({name:h.name,age:h.age,city:h.city,photo:h.photo_url||h.photo,price:h.price_per_min||60,online:true,msg:"Hello, I am new here. I would love to chat with you.",unread:1})),...girls];
 let chats={};girls.forEach(g=>chats[g.name]=[{from:'her',text:g.msg}]);
 let searchQ='';
-document.addEventListener('DOMContentLoaded',()=>{let v=document.getElementById('splashVideo');if(v){v.play().catch(()=>{});document.addEventListener('touchstart',()=>{v.play().catch(()=>{})},{once:true});document.addEventListener('click',()=>{v.play().catch(()=>{})},{once:true})}});
-function goLogin(){document.getElementById('splash').classList.add('hidden');document.getElementById('loginPage').classList.remove('hidden')}
+document.addEventListener('DOMContentLoaded',()=>{['splashVideo','loginVideo'].forEach(id=>{let v=document.getElementById(id);if(v){v.play().catch(()=>{});document.addEventListener('touchstart',()=>{v.play().catch(()=>{})},{once:true});document.addEventListener('click',()=>{v.play().catch(()=>{})},{once:true})}})});
+function goLogin(){document.getElementById('splash').classList.add('hidden');document.getElementById('loginPage').classList.remove('hidden');let lv=document.getElementById('loginVideo');if(lv)lv.play().catch(()=>{})}
 function login(){let n=document.getElementById('nameInput').value.trim()||'VeenCéntz';currentUser=n;localStorage.setItem('frigurl_user',n);document.getElementById('loginPage').classList.add('hidden');document.getElementById('mainApp').classList.remove('hidden');sync();renderGirls();renderMsg()}
 function logout(){localStorage.clear();location.reload()}
 function sync(){document.getElementById('diamonds').innerText=coins;document.getElementById('coins2').innerText=coins;document.getElementById('meName').innerText=currentUser;document.getElementById('luckyCount').innerText=lucky}
