@@ -1,23 +1,78 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FriGurl - Live Video Chat | 18+</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FriGurl - Live Video Chat 18+</title>
 <style>
-body{margin:0;background:#0f0f12;color:white;font-family:sans-serif;text-align:center;padding:40px 20px}
-.logo{font-size:48px;font-weight:900}.logo span{color:#ff2d55}
-.card{background:#1c1c22;border-radius:20px;padding:24px;max-width:380px;margin:20px auto}
-button{background:#ff2d55;color:white;border:0;padding:16px;width:100%;border-radius:14px;font-size:18px;font-weight:700}
-</style>
-</head>
-<body>
-<div class="logo">Fri<span>Gurl</span></div>
-<p>Live Video Chat • 18+ Only • Real People</p>
-<div class="card">
-<h2>Welcome to FriGurl Live</h2>
-<p>Your live project is connected. Professional build in progress.</p>
-<button>Continue • 18+ Only</button>
-<p style="font-size:12px;opacity:.6">Real users • Real calls • Real wallet • Secured by Supabase</p>
+*{box-sizing:border-box}body{margin:0;background:#0f0f12;color:#fff;font-family:system-ui} .hidden{display:none!important}
+header{position:sticky;top:0;background:#16161c;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10}
+.logo{font-size:26px;font-weight:900}.logo span{color:#ff2d55}
+.wallet{background:#2a2a33;padding:8px 12px;border-radius:20px;font-weight:700} .wallet b{color:#ffd700}
+.top-tabs{display:flex;gap:8px;padding:12px 16px;overflow:auto} .tab{padding:8px 16px;border-radius:20px;background:#22222a;white-space:nowrap} .tab.active{background:#ff2d55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 90px}
+.card{background:#1c1c22;border-radius:16px;overflow:hidden;position:relative} .card img{width:100%;height:220px;object-fit:cover;display:block}
+.live{position:absolute;top:8px;left:8px;background:#ff2d55;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:800}
+.online{position:absolute;top:8px;right:8px;background:#22c55e;width:12px;height:12px;border-radius:50%;border:2px solid #fff}
+.info{padding:10px} .name{font-weight:800} .meta{font-size:12px;opacity:.7} .price{color:#ffd700;font-weight:800;font-size:13px}
+.callbtn{width:100%;background:#ff2d55;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:800;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#16161c;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #222}
+nav button{background:0;border:0;color:#aaa;font-size:13px} nav button.active{color:#ff2d55;font-weight:800}
+.overlay{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.overlay input{width:100%;max-width:320px;padding:14px;border-radius:12px;border:1px solid #333;background:#1c1c22;color:#fff;margin:8px 0}
+.btn{width:100%;max-width:320px;background:#ff2d55;color:#fff;border:0;padding:15px;border-radius:14px;font-weight:800;font-size:16px}
+.btn2{background:#22222a} .videoBox{flex:1;width:100%;background:#222;display:flex;align-items:center;justify-content:center;font-size:60px}
+</style></head><body>
+
+<!-- AGE GATE -->
+<div id="ageGate" class="overlay">
+<div class="logo" style="font-size:48px">Fri<span>Gurl</span></div>
+<h2>18+ Only - Live Video Chat</h2><p style="opacity:.7">You must be 18 or older to continue. Real people, real calls.</p>
+<button class="btn" onclick="enterApp()">I am 18+ • Enter FriGurl</button>
+<button class="btn btn2" style="margin-top:10px" onclick="alert('You must be 18+ to use FriGurl')">I am under 18</button>
+<p style="font-size:12px;opacity:.5;margin-top:16px">By entering you agree to Terms, Privacy & Community Rules. No nudity / No harassment = Ban.</p>
 </div>
-</body>
-</html>
+
+<!-- LOGIN -->
+<div id="loginPage" class="overlay hidden">
+<div class="logo" style="font-size:42px">Fri<span>Gurl</span></div>
+<h2>Welcome Back</h2>
+<input id="phone" placeholder="Phone number e.g +234...">
+<input id="nameInput" placeholder="Your display name">
+<button class="btn" onclick="login()">Continue • Create Account</button>
+<p style="font-size:12px;opacity:.6">Next step we go connect this to Supabase OTP. For now e dey save for your phone.</p>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="hidden">
+<header><div class="logo">Fri<span>Gurl</span></div><div class="wallet">🪙 <b id="coins">250</b> • <span onclick="topUp()" style="color:#ff2d55">+ Top Up</span></div></header>
+<div class="top-tabs"><div class="tab active">🔥 For You</div><div class="tab">🟢 Online Now</div><div class="tab">🇳🇬 Nigeria</div><div class="tab">⭐ New Girls</div><div class="tab">💎 VIP</div></div>
+<div class="grid" id="girlsGrid"></div>
+<nav><button class="active">🏠 Home</button><button onclick="showWallet()">👛 Wallet</button><button onclick="alert('Chats coming - Supabase Realtime next')">💬 Chats</button><button onclick="alert('Profile - Edit name, photo, age verification')">👤 Me</button></nav>
+</div>
+
+<!-- VIDEO CALL -->
+<div id="callPage" class="overlay hidden" style="padding:0">
+<div style="padding:12px;width:100%;display:flex;justify-content:space-between"><b id="callName">Calling...</b><button onclick="endCall()" style="background:#ff2d55;color:#fff;border:0;padding:8px 14px;border-radius:20px">✕ End</button></div>
+<div class="videoBox" id="videoArea">📹</div>
+<div style="padding:16px;width:100%;background:#111"><p id="callTimer">00:00 • 20 coins / min • Balance: <b id="callCoins">250</b></p>
+<div style="display:flex;gap:10px"><button class="btn" style="background:#222" onclick="alert('Mic muted')">🎤 Mute</button><button class="btn" onclick="sendGift()">🎁 Send Gift - 20 🪙</button></div>
+</div></div>
+
+<script>
+let coins=250, timer=null, secs=0;
+const girls=[
+{name:"Adaeze • 22",loc:"Lagos • 2km",price:"20 / min",img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400",online:true},
+{name:"Chiamaka • 21",loc:"Abuja • 5km",price:"25 / min",img:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400",online:true},
+{name:"Funke • 24",loc:"Port Harcourt • 1km",price:"20 / min",img:"https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400",online:true},
+{name:"Ngozi • 23",loc:"Enugu • 3km",price:"30 / min",img:"https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400",online:false},
+{name:"Tobi • 20",loc:"Ibadan • 4km",price:"15 / min",img:"https://images.unsplash.com/photo-1506863530036-1efeddceb993?w=400",online:true},
+{name:"Zainab • 22",loc:"Kano • 6km",price:"20 / min",img:"https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=400",online:true},
+];
+function enterApp(){document.getElementById('ageGate').classList.add('hidden');document.getElementById('loginPage').classList.remove('hidden')}
+function login(){let n=document.getElementById('nameInput').value||'Guest';localStorage.setItem('frigurl_user',n);document.getElementById('loginPage').classList.add('hidden');document.getElementById('mainApp').classList.remove('hidden');renderGirls()}
+function renderGirls(){document.getElementById('girlsGrid').innerHTML=girls.map((g,i)=>`<div class="card"><span class="live">● LIVE</span>${g.online?'<span class="online"></span>':''}<img src="${g.img}"><div class="info"><div class="name">${g.name}</div><div class="meta">${g.loc}</div><div class="price">🪙 ${g.price}</div><button class="callbtn" onclick="startCall(${i})">📹 Video Call</button></div></div>`).join('')}
+function startCall(i){if(coins<20){alert('Low coins! Top up first');return}document.getElementById('mainApp').classList.add('hidden');document.getElementById('callPage').classList.remove('hidden');document.getElementById('callName').innerText='Video Call - '+girls[i].name;document.getElementById('videoArea').innerHTML='<img src="'+girls[i].img+'" style="width:100%;height:100%;object-fit:cover">';secs=0;timer=setInterval(()=>{secs++;let m=String(Math.floor(secs/60)).padStart(2,'0'),s=String(secs%60).padStart(2,'0');document.getElementById('callTimer').innerText=`${m}:${s} • 20 coins / min • Balance: ${coins}`;if(secs%60==0){coins-=20;updateCoins();if(coins<=0){endCall();alert('Coins finished - Top up to continue')}}},1000)}
+function endCall(){clearInterval(timer);document.getElementById('callPage').classList.add('hidden');document.getElementById('mainApp').classList.remove('hidden')}
+function updateCoins(){document.getElementById('coins').innerText=coins;document.getElementById('callCoins').innerText=coins}
+function topUp(){let amt=prompt('How many coins? 500 = ₦1000, 1000 = ₦1800');if(amt){coins+=parseInt(amt)||0;updateCoins();alert('Top Up - Next step we go connect Paystack, for now coins don add for demo. Real Paystack next.')}}
+function sendGift(){if(coins>=20){coins-=20;updateCoins();alert('🎁 Gift sent! She go see am live.')}else alert('Low coins')}
+function showWallet(){alert('Wallet: '+coins+' coins\n\nTop Up:\n500 coins = ₦1000\n1000 coins = ₦1800\n5000 coins = ₦8000\n\nPaystack integration = next step')}
+</script></body></html>
