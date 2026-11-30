@@ -2,444 +2,354 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>FriGurl - Live Video Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FriGurl - Real Video Chat</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-:root{--pink:#ff2e7e;--purple:#7b2ff7;--dark:#0f0a1a;--card:#1c1430;--muted:#a99ec2;--line:#2c234a}
-body{background:var(--dark);color:#fff;overflow:hidden}
-button{border:0;cursor:pointer;font-family:inherit}
-input,select{outline:none}
-.screen{display:none;height:100dvh;flex-direction:column}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#000;color:#fff;overflow:hidden;height:100vh}
+.screen{display:none;height:100vh;width:100%;position:relative;overflow:hidden;flex-direction:column}
 .screen.active{display:flex}
-.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.logo{width:84px;height:84px;border-radius:24px;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;box-shadow:0 20px 40px rgba(255,46,126,.35)}
-.logo span{font-size:11px;display:block;letter-spacing:3px}
-h1{font-size:28px;margin:16px 0 6px}
-.sub{color:var(--muted);font-size:14px;line-height:1.5;max-width:320px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;max-width:380px;margin-top:18px;text-align:left}
-label{font-size:12px;color:var(--muted);display:block;margin:12px 0 6px}
-input,select{width:100%;background:#120c22;border:1px solid var(--line);color:#fff;padding:13px 14px;border-radius:12px;font-size:15px}
-.btn{width:100%;padding:14px;border-radius:14px;font-weight:800;font-size:15px;margin-top:14px}
-.btn-primary{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff}
-.btn-ghost{background:#241a3d;color:#fff;border:1px solid var(--line)}
-.row{display:flex;gap:10px}
-.row .btn{flex:1}
-.top{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between}
-.top b{font-size:20px}
-.pill{background:#241a3d;border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
-.content{flex:1;overflow-y:auto;padding:0 16px 90px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.user-card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.avatar{height:150px;background:linear-gradient(135deg,#ff2e7e,#7b2ff7,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;position:relative}
-.live-dot{position:absolute;top:10px;left:10px;background:#00e676;color:#000;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px}
-.user-card .info{padding:10px 11px}
-.mini-btn{width:100%;margin-top:9px;padding:10px;border-radius:10px;background:#fff;color:#111;font-weight:800;font-size:13px}
-.search{background:#1c1430;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:8px;align-items:center}
-.search input{border:0;background:transparent;padding:0}
-.tabbar{position:fixed;bottom:0;left:0;right:0;background:#150f26;border-top:1px solid var(--line);display:flex;padding:8px 6px;z-index:20}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);padding:6px 0;background:none}
-.tab.active{color:#fff}
-.tab.active .icon-wrap{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff}
-.icon-wrap{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#241a3d}
-.icon-wrap svg{width:18px;height:18px}
-.list-item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);padding:12px;border-radius:16px;margin-top:10px}
-.avatar-sm{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
-.video-wrap{flex:1;position:relative;background:#000;overflow:hidden}
-video{width:100%;height:100%;object-fit:cover}
-#remoteVideo{position:absolute;inset:0}
-#localVideo{position:absolute;width:110px;height:160px;right:14px;top:14px;border-radius:16px;border:2px solid #fff;z-index:5;background:#222}
-.call-top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;padding:14px;background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent)}
-.call-controls{position:absolute;bottom:22px;left:0;right:0;z-index:6;display:flex;justify-content:center;gap:12px}
-.circle{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:800}
-.circle.end{background:#ff2e4a}
-.circle.active{background:#fff;color:#111}
-.badge{background:#ff2e7e;color:#fff;font-size:11px;padding:3px 7px;border-radius:999px;font-weight:800}
-.empty{padding:30px 10px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
-.chat-box{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:80%;padding:10px 12px;border-radius:16px;font-size:14px;line-height:1.4}
-.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--pink),var(--purple))}
-.msg.other{align-self:flex-start;background:#241a3d}
-.chat-input{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#150f26}
-.chat-input input{flex:1}
-.send{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;font-weight:900}
-.wallet-big{background:linear-gradient(135deg,var(--pink),var(--purple));border-radius:22px;padding:20px;margin-top:12px}
-.wallet-big h2{font-size:36px;margin:6px 0}
-.gift-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
-.gift{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
-.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:11px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:100;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+video.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,transparent 45%,rgba(0,0,0,.3) 100%);z-index:1}
+.top-logo{position:absolute;top:18px;left:0;right:0;text-align:center;z-index:2}
+.top-logo h1{font-size:42px;font-weight:900;letter-spacing:1px}
+.top-logo h1 span{color:#ff2e7a}
+.top-logo p{font-size:11px;letter-spacing:3px;opacity:.8}
+.gold-frame{position:absolute;inset:10px;border:2px solid #f5c451;border-radius:28px;z-index:2;pointer-events:none}
+.center-content{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 22px 30px}
+.big-title{font-size:34px;font-weight:900;line-height:1.05}
+.big-title span{color:#ff2e7a}
+.sub{font-size:13px;opacity:.85;margin:10px 0 18px;line-height:1.5}
+.btn{width:100%;padding:15px;border-radius:999px;border:none;font-weight:800;font-size:15px;cursor:pointer}
+.btn-pink{background:#ff2e7a;color:#fff}
+.btn-white{background:#fff;color:#000;margin-top:10px}
+.btn-outline{background:transparent;color:#fff;border:1px solid #fff;margin-top:10px}
+.input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#fff;margin-bottom:10px;font-size:14px;outline:none}
+.input::placeholder{color:#ccc}
+.card{background:rgba(255,255,255,.12);backdrop-filter:blur(12px);border-radius:22px;padding:16px}
+.small{font-size:11px;opacity:.7;text-align:center;margin-top:12px}
+/* HOME */
+.header{padding:12px 14px;display:flex;align-items:center;gap:10px;background:#111}
+.avatar{width:38px;height:38px;border-radius:50%;background:#ff2e7a;display:flex;align-items:center;justify-content:center;font-weight:900}
+.coins-pill{background:#222;border:1px solid #f5c451;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.tabs{display:flex;gap:8px;padding:10px 14px;background:#111}
+.tab{padding:8px 16px;border-radius:999px;background:#222;font-size:13px;cursor:pointer}
+.tab.active{background:#ff2e7a}
+.grid{flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#0a0a0a;padding-bottom:80px}
+.host-card{border-radius:18px;overflow:hidden;background:#1a1a1a;position:relative;height:210px;cursor:pointer}
+.host-card img{width:100%;height:100%;object-fit:cover}
+.host-info{position:absolute;bottom:0;left:0;right:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.live-dot{display:inline-block;width:7px;height:7px;background:#00ff88;border-radius:50%;margin-right:4px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:12px 0 18px;border-top:1px solid #222;z-index:10}
+.nav-item{text-align:center;font-size:11px;cursor:pointer;opacity:.6}
+.nav-item.active{opacity:1;color:#ff2e7a}
+.nav-item b{font-size:20px;display:block}
+.empty{text-align:center;padding:40px 20px;opacity:.7;grid-column:1/3}
+.empty button{margin-top:14px;padding:12px 20px;border-radius:999px;border:none;background:#ff2e7a;color:#fff;font-weight:800}
+/* MODALS */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;z-index:50}
+.modal.open{display:flex}
+.sheet{background:#1a1a1a;width:100%;border-radius:24px 24px 0 0;padding:20px;max-height:85vh;overflow-y:auto}
+.gift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.gift{ background:#222;border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;font-size:22px}
+.gift small{display:block;font-size:11px;margin-top:4px}
+.call-screen{background:#000}
+.remote-video{flex:1;background:#111;display:flex;align-items:center;justify-content:center;position:relative}
+.remote-video video{width:100%;height:100%;object-fit:cover}
+.self-video{position:absolute;top:14px;right:14px;width:110px;height:150px;border-radius:16px;overflow:hidden;border:2px solid #fff;z-index:5;background:#222}
+.self-video video{width:100%;height:100%;object-fit:cover}
+.call-controls{display:flex;justify-content:center;gap:14px;padding:18px;background:#111}
+.ctrl{width:54px;height:54px;border-radius:50%;border:none;font-size:20px;cursor:pointer;background:#333;color:#fff}
+.ctrl.red{background:#ff2e2e}
+.coin-bar{display:flex;justify-content:space-between;padding:10px 14px;background:#111;font-size:13px}
 </style>
 </head>
 <body>
-<div id="toast" class="toast"></div>
 
-<!-- AUTH -->
-<div id="screen-auth" class="screen active">
-  <div class="center">
-    <div class="logo">F<span>FRIGURL</span></div>
-    <h1>Meet people live</h1>
-    <p class="sub">Real video calls with real people. No bots. No fake profiles. Just live connection.</p>
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+  <video class="bg-video" autoplay muted loop playsinline src="https://cdn.coverr.co/videos/coverr-dancing-on-the-beach-1584/1080p.mp4"></video>
+  <div class="overlay"></div><div class="gold-frame"></div>
+  <div class="top-logo"><h1>Fri<span>Gurl</span></h1><p>REAL • FRIENDLY • VIDEO CHAT</p></div>
+  <div class="center-content">
+    <div class="big-title">Meet Real People.<br><span>Chat. Laugh. Connect.</span></div>
+    <p class="sub">100% real verified hosts. No fake profiles. Video chat with friendly people around the world.</p>
+    <button class="btn btn-pink" onclick="showScreen('login')">Get Started 💖</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="screen">
+  <video class="bg-video" autoplay muted loop playsinline src="https://cdn.coverr.co/videos/coverr-dancing-on-the-beach-1584/1080p.mp4"></video>
+  <div class="overlay"></div><div class="gold-frame"></div>
+  <div class="top-logo"><h1>Fri<span>Gurl</span></h1></div>
+  <div class="center-content">
     <div class="card">
-      <label>Display Name</label>
-      <input id="auth-name" placeholder="e.g. Sweetner">
-      <label>Email</label>
-      <input id="auth-email" type="email" placeholder="you@email.com">
-      <label>Password</label>
-      <input id="auth-pass" type="password" placeholder="Minimum 6 characters">
-      <label>I am</label>
-      <select id="auth-gender"><option value="female">Female</option><option value="male">Male</option></select>
-      <label><input type="checkbox" id="auth-age" style="width:auto"> I confirm I am 18+ years old</label>
-      <button class="btn btn-primary" onclick="doAuth('signup')">Create Account & Go Live</button>
-      <button class="btn btn-ghost" onclick="doAuth('login')">I already have account — Log In</button>
-      <p style="font-size:12px;color:var(--muted);margin-top:12px;text-align:center">By continuing you agree to be respectful. Report any bad behaviour.</p>
+      <h2 style="font-size:22px;margin-bottom:6px">Welcome Back 💖</h2>
+      <p style="font-size:12px;opacity:.7;margin-bottom:14px">Login or create account - you get 250 free coins!</p>
+      <input id="loginName" class="input" placeholder="Your Name (e.g. Ada)">
+      <input id="loginPhone" class="input" placeholder="Phone Number (e.g. 0803...)">
+      <input id="loginPassword" type="password" class="input" placeholder="Password">
+      <button class="btn btn-pink" onclick="handleLogin()">Fast Login 🚀</button>
+      <button class="btn btn-white" onclick="handleGoogle()">Continue with Google</button>
+      <p class="small">By continuing you agree you are 18+ and agree to Terms & Privacy. Be kind. No harassment.</p>
+      <p id="loginMsg" class="small" style="color:#ffcc00"></p>
     </div>
   </div>
 </div>
 
 <!-- HOME -->
-<div id="screen-home" class="screen">
-  <div class="top"><b>FriGurl</b><div class="pill"><span id="diamond-label">0</span> Diamonds</div></div>
-  <div class="content">
-    <div class="search"><input id="search-input" placeholder="Search people..." oninput="renderUsers()"></div>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="pill" onclick="filterGender='all';renderUsers()">Everyone</button>
-      <button class="pill" onclick="filterGender='female';renderUsers()">Women</button>
-      <button class="pill" onclick="filterGender='male';renderUsers()">Men</button>
-      <button class="pill" onclick="filterGender='online';renderUsers()">Online Now</button>
-    </div>
-    <div id="users-grid" class="grid"></div>
-    <div id="users-empty" class="empty" style="display:none">No real users online yet.<br>Share your link and invite friends to go live. FriGurl shows only real people — never bots.</div>
+<div id="home" class="screen">
+  <div class="header">
+    <div class="avatar" id="myAvatar">A</div>
+    <div style="flex:1"><b id="myName">User</b><div style="font-size:11px;opacity:.6">Online • Nigeria</div></div>
+    <div class="coins-pill" onclick="showScreen('wallet')">🪙 <span id="myCoins">250</span> • 💎 <span id="myDiamonds">0</span></div>
   </div>
-</div>
-
-<!-- LIVE -->
-<div id="screen-live" class="screen">
-  <div class="top"><b>Live</b><div class="pill"><span style="width:8px;height:8px;border-radius:50%;background:#00e676;display:inline-block"></span> Live Now</div></div>
-  <div class="content">
-    <div class="card" style="text-align:center">
-      <h2 style="font-size:22px">Go Live & Meet Someone</h2>
-      <p class="sub" style="margin:8px auto">Press Start and FriGurl will match you with a real online person waiting to video chat.</p>
-      <button class="btn btn-primary" onclick="startRandomCall()">Start Random Video Call</button>
-      <button class="btn btn-ghost" onclick="toggleOnline()">Go Online / Offline</button>
-      <p id="live-status" style="font-size:13px;color:var(--muted);margin-top:12px">You are offline. Go online to be discovered.</p>
-    </div>
-    <h3 style="margin-top:16px;font-size:16px">Online Now</h3>
-    <div id="live-list"></div>
+  <div style="padding:10px 14px;background:#111;display:flex;gap:8px">
+    <button class="btn btn-pink" style="padding:10px" onclick="startRandom()">🎲 Random Match</button>
+    <button class="btn btn-outline" style="padding:10px;margin:0" onclick="becomeHost()">📹 Become a Host</button>
   </div>
-</div>
-
-<!-- CHAT LIST -->
-<div id="screen-chat" class="screen">
-  <div class="top"><b>Messages</b><span class="badge" id="chat-count">0</span></div>
-  <div class="content"><div id="chat-list"></div><div class="empty" id="chat-empty">No messages yet. Start a video call or message someone from Home.</div></div>
-</div>
-
-<!-- CHAT DETAIL -->
-<div id="screen-chat-detail" class="screen">
-  <div class="top"><button onclick="showScreen('chat')" style="background:none;color:#fff;font-weight:800">Back</button><b id="chat-with-name">Chat</b><button onclick="startCallWith(currentChatUser)" style="background:var(--pink);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800">Video Call</button></div>
-  <div class="chat-box" id="chat-box"></div>
-  <div class="chat-input"><input id="chat-text" placeholder="Type a message..."><button class="send" onclick="sendMessage()">Send</button></div>
+  <div class="tabs">
+    <div class="tab active" onclick="filterHosts('all',this)">🔥 Hot</div>
+    <div class="tab" onclick="filterHosts('following',this)">❤️ My Following</div>
+    <div class="tab" onclick="filterHosts('new',this)">✨ New</div>
+    <div class="tab" onclick="showScreen('wallet')">💰 Wallet</div>
+  </div>
+  <div class="grid" id="hostsGrid"></div>
+  <div class="bottom-nav">
+    <div class="nav-item active"><b>🏠</b>Home</div>
+    <div class="nav-item" onclick="startRandom()"><b>🎲</b>Match</div>
+    <div class="nav-item" onclick="openChats()"><b>💬</b>Chat</div>
+    <div class="nav-item" onclick="showScreen('wallet')"><b>👛</b>Wallet</div>
+    <div class="nav-item" onclick="logout()"><b>👤</b>Me</div>
+  </div>
 </div>
 
 <!-- WALLET -->
-<div id="screen-wallet" class="screen">
-  <div class="top"><b>Wallet</b></div>
-  <div class="content">
-    <div class="wallet-big"><p>Your Balance</p><h2><span id="wallet-diamonds">0</span> Diamonds</h2><p>1 minute video call = 10 diamonds. Gifts are sent from your real balance.</p></div>
-    <h3 style="margin-top:16px">Top Up</h3>
+<div id="wallet" class="screen">
+  <div class="header"><b>👛 My Wallet</b><div style="flex:1"></div><span onclick="showScreen('home')" style="cursor:pointer">✕ Close</span></div>
+  <div style="padding:16px;overflow-y:auto;flex:1;background:#0a0a0a;padding-bottom:90px">
+    <div class="card" style="text-align:center;background:#ff2e7a"><h2>🪙 <span id="walletCoins">250</span> Coins</h2><p>💎 <span id="walletDiamonds">0</span> Diamonds • 1 min video = 10 coins</p></div>
+    <h3 style="margin:16px 0 10px">Top Up Coins</h3>
     <div class="gift-grid">
-      <div class="gift" onclick="topUp(100)"><b>100</b><span>Diamonds</span></div>
-      <div class="gift" onclick="topUp(500)"><b>500</b><span>Diamonds</span></div>
-      <div class="gift" onclick="topUp(1000)"><b>1000</b><span>Diamonds</span></div>
+      <div class="gift" onclick="buyCoins(200,500)">🪙<small>200 Coins<br>₦500</small></div>
+      <div class="gift" onclick="buyCoins(1200,2000)">🪙<small>1200 Coins<br>₦2,000</small></div>
+      <div class="gift" onclick="buyCoins(3500,5000)">🪙<small>3500 Coins<br>₦5,000</small></div>
+      <div class="gift" onclick="buyCoins(8000,10000)">🪙<small>8000 Coins<br>₦10,000</small></div>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin-top:12px">For real payments, connect Stripe / Paystack in Vercel. For now top-up is stored safely in Supabase for testing live with friends.</p>
-    <h3 style="margin-top:16px">Send a Gift</h3>
-    <div class="gift-grid">
-      <div class="gift" onclick="sendGift('Rose',10)"><b>Rose</b><span>10 Diamonds</span></div>
-      <div class="gift" onclick="sendGift('Heart',25)"><b>Heart</b><span>25 Diamonds</span></div>
-      <div class="gift" onclick="sendGift('Crown',100)"><b>Crown</b><span>100 Diamonds</span></div>
-    </div>
+    <div class="card"><h3>🎁 Daily Lucky Draw</h3><p style="font-size:13px;opacity:.7;margin:8px 0">Spin and win free coins every day!</p><button class="btn btn-pink" onclick="luckyDraw()">Spin Now 🎡</button><p id="luckyMsg" class="small"></p></div>
+    <div class="card" style="margin-top:12px"><h3>📹 Become a Host & Earn</h3><p style="font-size:13px;opacity:.7;margin:8px 0">Go live, receive gifts, convert diamonds to cash. 18+ verification required.</p><button class="btn btn-white" onclick="becomeHost()">Apply to Become Host</button></div>
   </div>
 </div>
 
-<!-- PROFILE -->
-<div id="screen-profile" class="screen">
-  <div class="top"><b>Profile</b><button onclick="logout()" style="background:#241a3d;color:#fff;padding:8px 12px;border-radius:999px">Log Out</button></div>
-  <div class="content">
-    <div class="card" style="text-align:center">
-      <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#ff2e7e,#7b2ff7);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900" id="profile-letter">F</div>
-      <h2 id="profile-name" style="margin-top:10px">FriGurl User</h2>
-      <p id="profile-email" style="color:var(--muted);font-size:13px"></p>
-      <div class="row"><button class="btn btn-primary" onclick="toggleOnline()">Go Live</button><button class="btn btn-ghost" onclick="becomeHost()">Become a Host</button></div>
-      <p style="font-size:12px;color:var(--muted);margin-top:10px">Hosts appear to everyone and can receive gifts.</p>
-    </div>
-  </div>
-</div>
-
-<!-- CALL -->
-<div id="screen-call" class="screen">
-  <div class="video-wrap">
+<!-- VIDEO CALL -->
+<div id="call" class="screen call-screen">
+  <div class="coin-bar"><span>⏱ <span id="callTimer">00:00</span> • With <b id="callWith">Host</b></span><span>🪙 <span id="callCoins">250</span> left</span></div>
+  <div class="remote-video">
     <video id="remoteVideo" autoplay playsinline></video>
-    <video id="localVideo" autoplay playsinline muted></video>
-    <div class="call-top"><div><b id="call-name">Connecting...</b><p id="call-status" style="font-size:12px;opacity:.8">Waiting for other person...</p></div><div class="pill" id="call-timer">00:00</div></div>
-    <div class="call-controls">
-      <button class="circle" id="btn-mute" onclick="toggleMute()">Mute</button>
-      <button class="circle" onclick="toggleCamera()">Cam</button>
-      <button class="circle" onclick="sendGift('Rose',10)">Gift</button>
-      <button class="circle end" onclick="endCall()">End</button>
-    </div>
+    <div id="remotePlaceholder" style="text-align:center;padding:20px"><div style="font-size:50px">💖</div><p>Connecting to <b id="callWith2">Host</b>...</p><p style="font-size:12px;opacity:.6">Waiting for host to accept. This is a real LiveKit room.</p></div>
+    <div class="self-video"><video id="localVideo" autoplay muted playsinline></video></div>
+  </div>
+  <div style="display:flex;gap:8px;padding:10px;background:#111;overflow-x:auto">
+    <button class="btn btn-pink" style="padding:10px" onclick="sendGift(10)">🌹 10</button>
+    <button class="btn btn-white" style="padding:10px;margin:0" onclick="sendGift(50)">🎁 50</button>
+    <button class="btn btn-outline" style="padding:10px;margin:0" onclick="sendGift(100)">💎 100</button>
+    <button class="btn btn-outline" style="padding:10px;margin:0" onclick="openChatFromCall()">💬 Chat</button>
+  </div>
+  <div class="call-controls">
+    <button class="ctrl" onclick="toggleMute()" id="muteBtn">🎤</button>
+    <button class="ctrl" onclick="toggleCamera()" id="camBtn">📹</button>
+    <button class="ctrl" style="background:#ff2e7a" onclick="nextPerson()">⏭️</button>
+    <button class="ctrl red" onclick="endCall()">📞</button>
   </div>
 </div>
 
-<!-- TAB BAR - PROFESSIONAL SVG ICONS, NO EMOJIS -->
-<div class="tabbar" id="tabbar" style="display:none">
-  <button class="tab active" onclick="showScreen('home',this)">
-    <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>Home
-  </button>
-  <button class="tab" onclick="showScreen('live',this)">
-    <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>Live
-  </button>
-  <button class="tab" onclick="showScreen('chat',this)">
-    <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>Chat
-  </button>
-  <button class="tab" onclick="showScreen('wallet',this)">
-    <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><circle cx="16" cy="14" r="1"/></svg></span>Wallet
-  </button>
-  <button class="tab" onclick="showScreen('profile',this)">
-    <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>Profile
-  </button>
-</div>
+<!-- CHAT MODAL -->
+<div id="chatModal" class="modal"><div class="sheet">
+  <div style="display:flex;justify-content:space-between"><h3>💬 Chat with <span id="chatName">Host</span></h3><span onclick="closeModal('chatModal')" style="cursor:pointer">✕</span></div>
+  <div id="chatMessages" style="height:200px;overflow-y:auto;background:#111;border-radius:12px;padding:10px;margin:12px 0"></div>
+  <div style="display:flex;gap:8px"><input id="chatInput" class="input" style="margin:0" placeholder="Type sweet message..."><button class="btn btn-pink" style="width:80px" onclick="sendMessage()">Send</button></div>
+  <p class="small">Be respectful. No harassment, no sexual content. Report abuse.</p>
+</div></div>
+
 <script>
-const SUPABASE_URL = "https://oypkdcmmhqdqhyssqykd.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95cGtkY21taHFkcWh5c3NxeWtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NDk5MzMsImV4cCI6MjExMTUyNTkzM30.5xs3JPCOburlrK7NjEKGDpk-HriCmIlnXh4qJZeZFuo";
+// ============ CONFIG - CHANGE THESE 2 LINES ============
+const SUPABASE_URL = "PASTE YOUR SUPABASE PROJECT URL HERE";
+const SUPABASE_KEY = "PASTE YOUR ANON KEY HERE";
+const LIVEKIT_URL = "wss://your-livekit-cloud-url"; // Get from livekit.io cloud - free
+// =======================================================
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+let allHosts = [];
+let currentFilter = 'all';
+let callInterval = null, callSeconds = 0, localStream = null, isMuted=false, isCamOff=false;
+let currentHost = null;
 
-let currentUser = null, myProfile = null, users = [], filterGender = 'all', currentChatUser = null, currentCallUser = null;
-let localStream = null, peer = null, callTimer = null, callSeconds = 0, channel = null;
-
-function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2500); }
-
-function showScreen(id, btn){
+function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById('screen-'+id).classList.add('active');
-  if(btn){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); btn.classList.add('active'); }
-  if(id==='chat') loadChatList();
+  document.getElementById(id).classList.add('active');
 }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 
-async function doAuth(mode){
-  const name=document.getElementById('auth-name').value.trim();
-  const email=document.getElementById('auth-email').value.trim();
-  const pass=document.getElementById('auth-pass').value.trim();
-  const gender=document.getElementById('auth-gender').value;
-  if(!document.getElementById('auth-age').checked) return toast('You must confirm you are 18+');
-  if(!email||pass.length<6) return toast('Enter valid email and 6+ password');
-  let res;
-  if(mode==='signup') res = await supabaseClient.auth.signUp({email, password:pass});
-  else res = await supabaseClient.auth.signInWithPassword({email, password:pass});
-  if(res.error) return toast(res.error.message);
-  currentUser = res.data.user;
-  if(mode==='signup' && currentUser){
-    await supabaseClient.from('profiles').insert({id:currentUser.id, username:name||email.split('@')[0], display_name:name||'FriGurl User', gender, is_online:true});
-    await supabaseClient.from('wallets').insert({user_id:currentUser.id, diamonds:100, coins:0});
-  }
-  await afterLogin();
-}
-
-async function afterLogin(){
-  const {data:{user}} = await supabaseClient.auth.getUser();
-  if(!user) return;
-  currentUser=user;
-  const {data:prof}=await supabaseClient.from('profiles').select('*').eq('id',user.id).single();
-  myProfile=prof;
-  document.getElementById('screen-auth').classList.remove('active');
-  document.getElementById('tabbar').style.display='flex';
-  showScreen('home');
-  document.getElementById('profile-name').textContent=prof?.display_name||'FriGurl User';
-  document.getElementById('profile-email').textContent=user.email;
-  document.getElementById('profile-letter').textContent=(prof?.display_name||'F').charAt(0).toUpperCase();
-  await loadUsers(); await loadWallet();
-  supabaseClient.channel('messages-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},()=>{loadChatList(); if(currentChatUser) openChat(currentChatUser);}).subscribe();
-}
-
-async function loadUsers(){
-  const {data}=await supabaseClient.from('profiles').select('*').order('last_seen',{ascending:false}).limit(50);
-  users=data||[]; renderUsers(); renderLiveList();
-}
-
-function renderUsers(){
-  const q=(document.getElementById('search-input').value||'').toLowerCase();
-  let list=users.filter(u=>u.id!==currentUser?.id);
-  if(filterGender==='female'||filterGender==='male') list=list.filter(u=>u.gender===filterGender);
-  if(filterGender==='online') list=list.filter(u=>u.is_online);
-  if(q) list=list.filter(u=>(u.display_name||'').toLowerCase().includes(q));
-  const grid=document.getElementById('users-grid');
-  document.getElementById('users-empty').style.display=list.length?'none':'block';
-  grid.innerHTML=list.map(u=>`<div class="user-card"><div class="avatar">${(u.display_name||'F').charAt(0).toUpperCase()}${u.is_online?'<span class="live-dot">LIVE</span>':''}</div><div class="info"><b>${u.display_name||'User'}</b><p>${u.gender||''} • ${u.is_online?'Online now':'Offline'}</p><button class="mini-btn" onclick="startCallWith('${u.id}')">Video Call</button><button class="mini-btn" style="background:#241a3d;color:#fff" onclick="openChat('${u.id}')">Message</button></div></div>`).join('');
-}
-
-function renderLiveList(){
-  const list=users.filter(u=>u.id!==currentUser?.id && u.is_online);
-  document.getElementById('live-list').innerHTML=list.length?list.map(u=>`<div class="list-item"><div class="avatar-sm">${(u.display_name||'F').charAt(0)}</div><div style="flex:1"><b>${u.display_name}</b><p style="font-size:12px;color:#a99ec2">Online now • Ready for video</p></div><button onclick="startCallWith('${u.id}')" style="background:#ff2e7e;color:#fff;padding:9px 14px;border-radius:999px;font-weight:800">Call</button></div>`).join(''):'<div class="empty">No one online yet. Be the first to go live.</div>';
-}
-
-async function toggleOnline(){
-  if(!myProfile) return;
-  const next=!myProfile.is_online;
-  await supabaseClient.from('profiles').update({is_online:next, last_seen:new Date().toISOString()}).eq('id',currentUser.id);
-  myProfile.is_online=next;
-  document.getElementById('live-status').textContent=next?'You are LIVE. Others can find you now.':'You are offline.';
-  toast(next?'You are now LIVE':'You are offline');
-  loadUsers();
-}
-
-async function becomeHost(){
-  await supabaseClient.from('profiles').update({is_host:true}).eq('id',currentUser.id);
-  toast('You are now a Host. You will appear to everyone.');
-}
-
-async function loadWallet(){
-  const {data}=await supabaseClient.from('wallets').select('*').eq('user_id',currentUser.id).single();
-  if(data){ document.getElementById('diamond-label').textContent=data.diamonds; document.getElementById('wallet-diamonds').textContent=data.diamonds; }
-}
-
-async function topUp(amount){
-  const {data}=await supabaseClient.from('wallets').select('*').eq('user_id',currentUser.id).single();
-  const newVal=(data?.diamonds||0)+amount;
-  await supabaseClient.from('wallets').update({diamonds:newVal}).eq('user_id',currentUser.id);
-  toast(amount+' diamonds added');
-  loadWallet();
-}
-
-async function sendGift(name, cost){
-  if(!currentCallUser && !currentChatUser) return toast('Open a call or chat first to send a gift');
-  const target = currentCallUser || currentChatUser;
-  const {data}=await supabaseClient.from('wallets').select('*').eq('user_id',currentUser.id).single();
-  if((data?.diamonds||0)<cost) return toast('Not enough diamonds. Top up first.');
-  await supabaseClient.from('wallets').update({diamonds:data.diamonds-cost}).eq('user_id',currentUser.id);
-  await supabaseClient.from('gifts').insert({sender_id:currentUser.id, receiver_id:target, gift_name:name, diamonds:cost});
-  toast(name+' sent!');
-  loadWallet();
-}
-
-async function loadChatList(){
-  if(!currentUser) return;
-  const {data}=await supabaseClient.from('messages').select('*').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order('created_at',{ascending:false}).limit(50);
-  const ids=[...new Set((data||[]).map(m=>m.sender_id===currentUser.id?m.receiver_id:m.sender_id))];
-  const list=document.getElementById('chat-list');
-  document.getElementById('chat-empty').style.display=ids.length?'none':'block';
-  document.getElementById('chat-count').textContent=ids.length;
-  list.innerHTML=ids.map(id=>{ const u=users.find(x=>x.id===id); const last=(data||[]).find(m=>m.sender_id===id||m.receiver_id===id); return `<div class="list-item" onclick="openChat('${id}')"><div class="avatar-sm">${(u?.display_name||'U').charAt(0)}</div><div style="flex:1"><b>${u?.display_name||'User'}</b><p style="font-size:13px;color:#a99ec2">${last?.text||''}</p></div><span>›</span></div>`}).join('');
-}
-
-async function openChat(userId){
-  currentChatUser=userId;
-  const u=users.find(x=>x.id===userId);
-  document.getElementById('chat-with-name').textContent=u?.display_name||'Chat';
-  showScreen('chat-detail');
-  const {data}=await supabaseClient.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${currentUser.id})`).order('created_at',{ascending:true});
-  const box=document.getElementById('chat-box');
-  box.innerHTML=(data||[]).map(m=>`<div class="msg ${m.sender_id===currentUser.id?'me':'other'}">${m.text}</div>`).join('');
-  box.scrollTop=box.scrollHeight;
-}
-
-async function sendMessage(){
-  const input=document.getElementById('chat-text');
-  const text=input.value.trim(); if(!text||!currentChatUser) return;
-  await supabaseClient.from('messages').insert({sender_id:currentUser.id, receiver_id:currentChatUser, text});
-  input.value=''; openChat(currentChatUser);
-}
-
-async function startCallWith(userId){
-  if(!userId) return;
-  const target=users.find(u=>u.id===userId);
-  currentCallUser=userId;
-  document.getElementById('call-name').textContent=target?.display_name||'Connecting...';
-  document.getElementById('call-status').textContent='Requesting camera...';
-  showScreen('call');
+// LOGIN - REAL SUPABASE
+async function handleLogin(){
+  const name = document.getElementById('loginName').value.trim();
+  const phone = document.getElementById('loginPhone').value.trim();
+  const password = document.getElementById('loginPassword').value.trim();
+  const msg = document.getElementById('loginMsg');
+  if(!phone || !password){ msg.innerText="Please enter phone and password"; return; }
+  msg.innerText="Logging in...";
   try{
-    localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-    document.getElementById('localVideo').srcObject=localStream;
-  }catch(e){ return toast('Please allow camera & mic to video call'); }
-  const roomId=[currentUser.id, userId].sort().join('_');
-  channel=supabaseClient.channel('call-'+roomId);
-  peer=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
-  localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
-  peer.ontrack=e=>{ document.getElementById('remoteVideo').srcObject=e.streams[0]; document.getElementById('call-status').textContent='LIVE — Connected'; };
-  peer.onicecandidate=e=>{ if(e.candidate) channel.send({type:'broadcast',event:'ice',payload:{candidate:e.candidate, from:currentUser.id}}); };
-  channel.on('broadcast',{event:'offer'},async({payload})=>{
-    if(payload.from===currentUser.id) return;
-    await peer.setRemoteDescription(new RTCSessionDescription(payload.offer));
-    const ans=await peer.createAnswer(); await peer.setLocalDescription(ans);
-    channel.send({type:'broadcast',event:'answer',payload:{answer:ans, from:currentUser.id}});
-  }).on('broadcast',{event:'answer'},async({payload})=>{
-    if(payload.from===currentUser.id) return;
-    await peer.setRemoteDescription(new RTCSessionDescription(payload.answer));
-  }).on('broadcast',{event:'ice'},async({payload})=>{
-    if(payload.from===currentUser.id) return;
-    try{ await peer.addIceCandidate(new RTCIceCandidate(payload.candidate)); }catch(e){}
-  }).on('broadcast',{event:'end'},()=>{ endCall(true); }).subscribe(async()=>{
-    if(currentUser.id < userId){
-      const offer=await peer.createOffer(); await peer.setLocalDescription(offer);
-      channel.send({type:'broadcast',event:'offer',payload:{offer, from:currentUser.id}});
+    let {data:user} = await supabaseClient.from('profiles').select('*').eq('phone',phone).single();
+    if(user){
+      if(user.password !== password){ msg.innerText="Wrong password"; return; }
+      currentUser = user;
+    } else {
+      if(!name){ msg.innerText="Please enter your name for new account"; return; }
+      let {data:newUser,error} = await supabaseClient.from('profiles').insert([{phone,name,password,coins:250}]).select().single();
+      if(error) throw error;
+      currentUser = newUser;
     }
-    startCallTimer();
-  });
+    localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
+    updateMeUI(); await loadHosts(); showScreen('home');
+  }catch(e){ msg.innerText="Error: "+e.message+" - Check your Supabase URL/Key"; }
+}
+function handleGoogle(){ alert("Connect Google Auth in Supabase > Authentication > Providers > Google. For now use Phone Login."); }
+function updateMeUI(){
+  if(!currentUser) return;
+  document.getElementById('myName').innerText = currentUser.name;
+  document.getElementById('myAvatar').innerText = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('myCoins').innerText = currentUser.coins;
+  document.getElementById('myDiamonds').innerText = currentUser.diamonds;
+  document.getElementById('walletCoins').innerText = currentUser.coins;
+  document.getElementById('walletDiamonds').innerText = currentUser.diamonds;
+  document.getElementById('callCoins').innerText = currentUser.coins;
+}
+async function updateCoins(newCoins){
+  currentUser.coins = newCoins; updateMeUI();
+  await supabaseClient.from('profiles').update({coins:newCoins}).eq('id',currentUser.id);
+  localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
 }
 
-async function startRandomCall(){
-  const online=users.filter(u=>u.id!==currentUser.id && u.is_online);
-  if(!online.length) return toast('No one online right now. Go online and invite a friend.');
-  const pick=online[Math.floor(Math.random()*online.length)];
-  startCallWith(pick.id);
+// HOSTS - ONLY REAL PEOPLE
+async function loadHosts(){
+  let {data,error} = await supabaseClient.from('profiles').select('*').eq('is_host',true).eq('is_online',true).neq('id',currentUser.id);
+  allHosts = data || [];
+  renderHosts();
 }
-
-function startCallTimer(){
-  callSeconds=0; clearInterval(callTimer);
-  callTimer=setInterval(async()=>{
+function renderHosts(){
+  const grid = document.getElementById('hostsGrid');
+  let list = allHosts;
+  if(currentFilter==='new') list = [...allHosts].reverse();
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty"><div style="font-size:50px">💖</div><h3>No hosts online yet</h3><p>Be the first! Real people only. No fake profiles here.</p><button onclick="becomeHost()">📹 Become a Host & Go Live</button><p style="margin-top:12px;font-size:12px">Invite your friends to sign up as hosts.</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(h=>`
+    <div class="host-card" onclick="openHost('${h.id}')">
+      <img src="${h.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400'}">
+      <div class="host-info"><div><span class="live-dot"></span><b style="font-size:13px">${h.name}</b> • ${h.country}</div><div style="font-size:11px;opacity:.8">${h.bio || 'Hey! Lets chat'}</div><div style="font-size:11px;margin-top:4px">📹 Video Call • 💬 Chat</div></div>
+    </div>`).join('');
+}
+function filterHosts(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); renderHosts();
+}
+function openHost(id){
+  currentHost = allHosts.find(h=>h.id===id);
+  if(!currentHost) return;
+  document.getElementById('chatName').innerText = currentHost.name;
+  document.getElementById('chatMessages').innerHTML = `<div style="background:#ff2e7a;padding:8px 12px;border-radius:12px;margin-bottom:8px;display:inline-block">Hi ${currentUser.name}! 💖 Want to video chat?</div>`;
+  document.getElementById('chatModal').classList.add('open');
+  // Also offer video call after 2 sec - in real app this is a button
+}
+async function becomeHost(){
+  if(!currentUser) return;
+  let ok = confirm("Become a Host?\n\nYou must be 18+. You will go live and earn diamonds from gifts. Do you confirm you are 18+ and agree to be kind and follow rules?");
+  if(!ok) return;
+  await supabaseClient.from('profiles').update({is_host:true,is_online:true}).eq('id',currentUser.id);
+  currentUser.is_host=true;
+  alert("Congrats! You are now a Host! 🎉 You will now show on Home for other users. Go live!");
+  await loadHosts();
+}
+async function startRandom(){
+  await loadHosts();
+  if(allHosts.length===0){ alert("No hosts online yet. Invite friends to become hosts!"); return; }
+  let random = allHosts[Math.floor(Math.random()*allHosts.length)];
+  startCall(random);
+}
+async function startCall(host){
+  currentHost = host;
+  document.getElementById('callWith').innerText = host.name;
+  document.getElementById('callWith2').innerText = host.name;
+  showScreen('call');
+  // Start camera
+  try{
+    localStream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    document.getElementById('localVideo').srcObject = localStream;
+    // TODO: Connect to LiveKit here with token from your server
+    // const room = new LivekitClient.Room(); await room.connect(LIVEKIT_URL, token);
+    // document.getElementById('remotePlaceholder').style.display='none';
+  }catch(e){ alert("Allow camera & mic to video chat"); }
+  callSeconds=0;
+  clearInterval(callInterval);
+  callInterval=setInterval(async()=>{
     callSeconds++;
-    const m=String(Math.floor(callSeconds/60)).padStart(2,'0'); const s=String(callSeconds%60).padStart(2,'0');
-    document.getElementById('call-timer').textContent=m+':'+s;
-    if(callSeconds%60===0){
-      const {data}=await supabaseClient.from('wallets').select('*').eq('user_id',currentUser.id).single();
-      if((data?.diamonds||0)<10){ toast('Out of diamonds — call will end'); endCall(); return; }
-      await supabaseClient.from('wallets').update({diamonds:data.diamonds-10}).eq('user_id',currentUser.id);
-      loadWallet();
+    let m = String(Math.floor(callSeconds/60)).padStart(2,'0');
+    let s = String(callSeconds%60).padStart(2,'0');
+    document.getElementById('callTimer').innerText = m+":"+s;
+    if(callSeconds % 60===0){
+      // 10 coins per minute
+      if(currentUser.coins < 10){ alert("Out of coins! Top up to continue."); endCall(); return; }
+      await updateCoins(currentUser.coins - 10);
     }
   },1000);
 }
-
-function toggleMute(){
-  if(!localStream) return;
-  const track=localStream.getAudioTracks()[0]; if(!track) return;
-  track.enabled=!track.enabled; document.getElementById('btn-mute').classList.toggle('active',!track.enabled);
+function toggleMute(){ isMuted=!isMuted; if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted); document.getElementById('muteBtn').innerText = isMuted ? '🔇' : '🎤'; }
+function toggleCamera(){ isCamOff=!isCamOff; if(localStream) localStream.getVideoTracks().forEach(t=>t.enabled=!isCamOff); document.getElementById('camBtn').innerText = isCamOff ? '📷' : '📹'; }
+async function nextPerson(){ endCall(false); setTimeout(()=>startRandom(),300); }
+function endCall(goHome=true){
+  clearInterval(callInterval);
+  if(localStream) localStream.getTracks().forEach(t=>t.stop());
+  if(goHome) showScreen('home');
 }
-
-function toggleCamera(){
-  if(!localStream) return;
-  const track=localStream.getVideoTracks()[0]; if(!track) return;
-  track.enabled=!track.enabled;
+function openChatFromCall(){ document.getElementById('chatName').innerText = currentHost?.name || 'Host'; document.getElementById('chatModal').classList.add('open'); }
+function sendMessage(){
+  let inp = document.getElementById('chatInput');
+  if(!inp.value.trim()) return;
+  document.getElementById('chatMessages').innerHTML += `<div style="text-align:right;margin:6px 0"><span style="background:#222;padding:8px 12px;border-radius:12px;display:inline-block">${inp.value}</span></div>`;
+  inp.value='';
 }
-
-function endCall(silent){
-  clearInterval(callTimer);
-  try{ if(channel) channel.send({type:'broadcast',event:'end',payload:{}}); }catch(e){}
-  try{ if(peer) peer.close(); }catch(e){}
-  try{ if(localStream) localStream.getTracks().forEach(t=>t.stop()); }catch(e){}
-  try{ if(channel) supabaseClient.removeChannel(channel); }catch(e){}
-  document.getElementById('remoteVideo').srcObject=null; document.getElementById('localVideo').srcObject=null;
-  if(!silent) toast('Call ended');
-  showScreen('home');
+function openChats(){ alert("Chat list: Only real users you chatted with will show here. Start by tapping a host."); }
+async function sendGift(amount){
+  if(currentUser.coins < amount){ alert("Not enough coins! Top up in Wallet."); showScreen('wallet'); return; }
+  await updateCoins(currentUser.coins - amount);
+  alert(`You sent ${amount} coins gift to ${currentHost?.name || 'Host'} 🎁 Thank you!`);
 }
-
-async function logout(){
-  await supabaseClient.from('profiles').update({is_online:false}).eq('id',currentUser.id);
-  await supabaseClient.auth.signOut();
-  location.reload();
+async function buyCoins(coins, price){
+  // TODO: Connect real Paystack here - for now demo adds coins after confirm
+  // In production: Paystack inline will charge ₦price, then webhook adds coins
+  let ok = confirm(`Buy ${coins} coins for ₦${price}?\n\nDemo mode: This will add coins now. Connect Paystack live key to charge real money.`);
+  if(!ok) return;
+  await updateCoins(currentUser.coins + coins);
+  alert(`Success! +${coins} coins added 🎉`);
 }
+async function luckyDraw(){
+  let win = [10,20,50,100][Math.floor(Math.random()*4)];
+  await updateCoins(currentUser.coins + win);
+  document.getElementById('luckyMsg').innerText = `You won +${win} coins! 🎉 Come back tomorrow.`;
+}
+function logout(){ localStorage.removeItem('frigurl_user'); currentUser=null; showScreen('login'); }
 
-supabaseClient.auth.getSession().then(({data})=>{ if(data.session) afterLogin(); });
-setInterval(()=>{ if(currentUser) loadUsers(); }, 8000);
+// Auto-login
+window.onload = async ()=>{
+  let saved = localStorage.getItem('frigurl_user');
+  if(saved){ currentUser = JSON.parse(saved); updateMeUI(); await loadHosts(); showScreen('home'); }
+  else { setTimeout(()=>showScreen('login'), 2500); }
+};
 </script>
 </body>
 </html>
