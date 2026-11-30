@@ -12,19 +12,19 @@ body{background:#000;color:#fff;overflow:hidden;height:100dvh}
 .screen.active{display:flex!important}
 video.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
 .overlay-dim{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.08) 48%,rgba(0,0,0,.22));z-index:1;pointer-events:none}
-.btn{width:100%;padding:14px 16px;border-radius:999px;border:none;font-weight:700;font-size:16px;cursor:pointer;line-height:1;position:relative;z-index:10}
+.btn{width:100%;padding:14px 16px;border-radius:999px;border:none;font-weight:700;font-size:16px;cursor:pointer;line-height:1;position:relative;z-index:10;display:flex;align-items:center;justify-content:center;gap:9px}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.6}
 .btn-pink{background:#ff2e7a;color:#fff}
-.btn-gradient{background:linear-gradient(90deg,#FF2E9A,#FF8A00);color:#fff;border:1.5px solid #FF2E9A;box-shadow:0 0 18px rgba(255,46,154,.55),0 6px 18px rgba(0,0,0,.4);text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.btn-gradient{background:linear-gradient(90deg,#FF2E9A,#FF8A00);color:#fff;border:1.5px solid #FF2E9A;box-shadow:0 0 18px rgba(255,46,154,.55),0 6px 18px rgba(0,0,0,.4)}
 .btn-white{background:#fff;color:#000}
 .btn-outline{background:rgba(0,0,0,.4);color:#fff;border:1px solid rgba(255,255,255,.6)}
 .btn-small{padding:9px 12px;font-size:13px;width:auto}
-.input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.68);color:#fff;margin-bottom:9px;font-size:14px;outline:none}
+.input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.68);color:#fff;margin-bottom:9px;font-size:14px;outline:none}
 .card{background:rgba(255,255,255,.12);backdrop-filter:blur(12px);border-radius:18px;padding:14px}
 .header{padding:10px 12px;display:flex;align-items:center;gap:9px;background:#111;min-height:56px}
-.avatar{width:36px;height:36px;border-radius:50%;background:#ff2e7a;display:flex;align-items:center;justify-content:center;font-weight:800}
-.coins-pill{background:#222;border:1px solid #f5c451;padding:6px 9px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FF2E9A,#FF8A00);display:flex;align-items:center;justify-content:center;font-weight:800}
+.coins-pill{background:#222;border:1px solid #f5c451;padding:6px 9px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px}
 .tabs{display:flex;gap:7px;padding:9px 12px;background:#111;overflow-x:auto}
 .tab{padding:7px 13px;border-radius:999px;background:#222;font-size:12.5px;cursor:pointer;white-space:nowrap}
 .tab.active{background:#ff2e7a}
@@ -34,28 +34,29 @@ video.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover
 .host-info{position:absolute;bottom:0;left:0;right:0;padding:9px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
 .live-dot{display:inline-block;width:7px;height:7px;background:#00ff88;border-radius:50%;margin-right:4px}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid #222;z-index:10}
-.nav-item{text-align:center;font-size:10.5px;cursor:pointer;opacity:.6}
+.nav-item{text-align:center;font-size:10.5px;cursor:pointer;opacity:.6;display:flex;flex-direction:column;align-items:center;gap:3px}
 .nav-item.active{opacity:1;color:#ff2e7a}
-.nav-item b{font-size:19px;display:block}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;z-index:60}
 .modal.open{display:flex}
 .sheet{background:#1a1a1a;width:100%;border-radius:22px 22px 0 0;padding:16px;max-height:82vh;overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .call-controls{display:flex;justify-content:center;gap:12px;padding:14px;background:#111;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-.ctrl{width:50px;height:50px;border-radius:50%;border:none;font-size:19px;cursor:pointer;background:#333;color:#fff}
+.ctrl{width:50px;height:50px;border-radius:50%;border:none;cursor:pointer;background:#333;color:#fff;display:flex;align-items:center;justify-content:center}
 .ctrl.red{background:#ff2e2e}
 .logo-pill{background:#000;border:2.5px solid #FFD700;border-radius:999px;padding:8px 10px;text-align:center;box-shadow:0 0 22px rgba(255,46,154,.55),0 0 22px rgba(255,215,0,.25);max-width:320px;width:100%;margin:0 auto;position:relative;z-index:5}
 .logo-pill span{font-size:36px;font-weight:900;line-height:1}
 .subtitle{text-align:center;font-size:14px;margin:13px 0 12px;color:#fff;text-shadow:0 0 8px #FF2E9A,0 1px 3px #000,0 0 14px rgba(255,46,154,.7);font-weight:600;position:relative;z-index:5}
 .terms-text{text-align:center;font-size:12.5px;margin-top:11px;line-height:1.6;color:#fff;text-shadow:0 0 8px #FF2E9A,0 1px 3px #000;position:relative;z-index:5}
-.terms-text u{color:#FF2E9A;cursor:pointer;text-decoration:underline;text-shadow:0 0 8px #FF2E9A}
+.terms-text u{color:#FF2E9A;cursor:pointer;text-decoration:underline}
 .middle-down{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px calc(8vh + env(safe-area-inset-bottom))}
-/* AUTH TABS - PROFESSIONAL */
 .auth-tabs{display:flex;background:rgba(0,0,0,.72);border:1px solid #FF2E9A;border-radius:999px;padding:4px;margin-bottom:10px;position:relative;z-index:5}
-.auth-tab{flex:1;text-align:center;padding:9px 4px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;color:#ccc}
+.auth-tab{flex:1;text-align:center;padding:9px 4px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;color:#ccc;display:flex;align-items:center;justify-content:center;gap:6px}
 .auth-tab.active{background:#FF2E9A;color:#fff;box-shadow:0 0 12px rgba(255,46,154,.6)}
 .auth-box{background:rgba(0,0,0,.72);backdrop-filter:blur(10px);border-radius:16px;padding:13px;margin-bottom:11px;position:relative;z-index:5;border:1px solid #FF2E9A}
 .divider{display:flex;align-items:center;gap:10px;font-size:11px;opacity:.7;margin:10px 0;position:relative;z-index:5}
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.3)}
+/* CUSTOM FRIGURL ICONS - NO EMOJI */
+.fg-icon{width:18px;height:18px;flex-shrink:0}
+.fg-icon-lg{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -65,109 +66,113 @@ video.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover
   <video class="bg-video" autoplay muted loop playsinline src="https://res.cloudinary.com/njtm5k0o/video/upload/v1795988886/pinterest_1121396376007846921__1795970452616_Pinterest_video_1121396376007846921_MP4_720x1280.mp4"></video>
   <div class="overlay-dim"></div>
   <div class="middle-down">
-    <div class="logo-pill"><span style="color:#FF2E9A;text-shadow:0 0 14px #FF2E9A,0 0 22px #FF2E9A">Fri</span><span style="color:#FFD700;text-shadow:0 0 14px #FFD700,0 0 22px #FF2E9A">Gurl</span></div>
-    <p class="subtitle">Live Video Chat • Real African Girls</p>
-    <button id="getStartedBtn" type="button" class="btn btn-gradient">Get Started 💖</button>
-    <p class="terms-text">By using this app you agree to the<br><u onclick="openInfo('terms')">Terms & Conditions</u> and <u onclick="openInfo('privacy')">Privacy Policy</u></p>
+    <div class="logo-pill"><span style="color:#FF2E9A;text-shadow:0 0 14px #FF2E9A">Fri</span><span style="color:#FFD700;text-shadow:0 0 14px #FFD700">Gurl</span></div>
+    <p class="subtitle">Live Video Chat &bull; Real African Girls</p>
+    <button id="getStartedBtn" type="button" class="btn btn-gradient"><svg class="fg-icon" viewBox="0 0 24 24" fill="white"><path d="M12 21s-7.5-4.9-10-9.2C.3 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.4 3.6 3.7 6.8C19.5 16.1 12 21 12 21Z" opacity=".9"/><path d="M12 8.5 10.8 7.3A2.5 2.5 0 0 0 7.3 10.8L12 15.5l4.7-4.7a2.5 2.5 0 0 0-3.5-3.5L12 8.5Z" fill="#FFD700"/></svg> Get Started</button>
+    <p class="terms-text">By using this app you agree to the<br><u onclick="openInfo('terms')">Terms &amp; Conditions</u> and <u onclick="openInfo('privacy')">Privacy Policy</u></p>
   </div>
 </div>
 
-<!-- LOGIN / AUTH - PHONE + EMAIL + GOOGLE -->
+<!-- LOGIN - EMAIL + GOOGLE + FAST LOGIN (GUEST) -->
 <div id="login" class="screen">
   <video class="bg-video" autoplay muted loop playsinline src="https://res.cloudinary.com/njtm5k0o/video/upload/v1795988886/pinterest_1121396376007846921__1795970452616_Pinterest_video_1121396376007846921_MP4_720x1280.mp4"></video>
   <div class="overlay-dim"></div>
   <div class="middle-down">
-    <div class="logo-pill"><span style="color:#FF2E9A;text-shadow:0 0 14px #FF2E9A,0 0 22px #FF2E9A">Fri</span><span style="color:#FFD700;text-shadow:0 0 14px #FFD700,0 0 22px #FF2E9A">Gurl</span></div>
-    <p class="subtitle">Live Video Chat • Real African Girls</p>
+    <div class="logo-pill"><span style="color:#FF2E9A;text-shadow:0 0 14px #FF2E9A">Fri</span><span style="color:#FFD700;text-shadow:0 0 14px #FFD700">Gurl</span></div>
+    <p class="subtitle">Live Video Chat &bull; Real African Girls</p>
 
-    <!-- AUTH TABS -->
     <div class="auth-tabs">
-      <div id="tabPhone" class="auth-tab active" onclick="switchAuth('phone')">📱 Phone</div>
-      <div id="tabEmail" class="auth-tab" onclick="switchAuth('email')">✉️ Email</div>
-      <div id="tabGoogle" class="auth-tab" onclick="switchAuth('google')">🔍 Google</div>
+      <div id="tabEmail" class="auth-tab active" onclick="switchAuth('email')"><svg class="fg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 7l10 6L22 7"/></svg> Email</div>
+      <div id="tabGoogle" class="auth-tab" onclick="switchAuth('google')"><svg class="fg-icon" viewBox="0 0 24 24"><path fill="#fff" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5a4.7 4.7 0 0 1-2 3.1v2.6h3.3c1.9-1.8 3-4.4 2.8-7.6Z"/><path fill="#FFD700" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.3-2.6c-.9.6-2 1-3.3 1-2.6 0-4.8-1.7-5.6-4.1L3 16.5C4.6 19.8 8 22 12 22Z"/><path fill="#FF2E9A" d="M6.4 13.9A6.6 6.6 0 0 1 6 12a6.6 6.6 0 0 1 .4-1.9L3 7.5A10 10 0 0 0 2 12a10 10 0 0 0 1 4.5l3.4-2.6Z"/><path fill="#fff" d="M12 6c1.5 0 2.8.5 3.9 1.5L18.7 4C17 2.4 14.7 1.5 12 1.5c-4 0-7.4 2.2-9 5.5l3.4 2.6C7.2 7.7 9.4 6 12 6Z"/></svg> Google</div>
+      <div id="tabFast" class="auth-tab" onclick="switchAuth('fast')"><svg class="fg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z" fill="#FFD700" stroke="none"/><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg> Fast Login</div>
     </div>
 
-    <!-- PHONE FORM -->
-    <div id="authPhone" class="auth-box">
-      <input id="loginName" class="input" placeholder="Your Name (e.g. Ada)">
-      <input id="loginPhone" class="input" placeholder="Phone Number (e.g. 0803...)">
-      <input id="loginPassword" type="password" class="input" placeholder="Password">
-      <p id="loginMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
-      <button id="fastLoginBtn" type="button" onclick="handlePhoneLogin()" class="btn btn-gradient">Fast Login</button>
-    </div>
-
-    <!-- EMAIL FORM -->
-    <div id="authEmail" class="auth-box" style="display:none">
-      <input id="emailName" class="input" placeholder="Your Name (e.g. Ada)">
-      <input id="emailInput" type="email" class="input" placeholder="Email (e.g. ada@gmail.com)">
-      <input id="emailPassword" type="password" class="input" placeholder="Password (min 6)">
+    <!-- EMAIL -->
+    <div id="authEmail" class="auth-box">
+      <input id="emailName" class="input" placeholder="Your Name">
+      <input id="emailInput" type="email" class="input" placeholder="Email Address">
+      <input id="emailPassword" type="password" class="input" placeholder="Password (Minimum 6 Characters)">
       <p id="emailMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
-      <button id="emailLoginBtn" type="button" onclick="handleEmailLogin()" class="btn btn-gradient">Login with Email</button>
-      <p style="font-size:11px;text-align:center;opacity:.7;margin-top:8px">New? Same button go create your account automatically</p>
+      <button id="emailLoginBtn" type="button" onclick="handleEmailLogin()" class="btn btn-gradient"><svg class="fg-icon" viewBox="0 0 24 24" fill="white"><path d="M12 21s-7.5-4.9-10-9.2C.3 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.4 3.6 3.7 6.8C19.5 16.1 12 21 12 21Z"/></svg> Continue with Email</button>
+      <p style="font-size:11px;text-align:center;opacity:.7;margin-top:8px">New users will have an account created automatically.</p>
     </div>
 
-    <!-- GOOGLE FORM -->
+    <!-- GOOGLE -->
     <div id="authGoogle" class="auth-box" style="display:none;text-align:center">
-      <div style="font-size:36px">🔍</div>
-      <p style="font-size:13.5px;line-height:1.5;margin:8px 0">Continue with your Google account.<br>Fast, safe, no password to remember.</p>
+      <svg style="width:44px;height:44px;margin:0 auto" viewBox="0 0 24 24"><path fill="#fff" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5a4.7 4.7 0 0 1-2 3.1v2.6h3.3c1.9-1.8 3-4.4 2.8-7.6Z"/><path fill="#FFD700" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.3-2.6c-.9.6-2 1-3.3 1-2.6 0-4.8-1.7-5.6-4.1L3 16.5C4.6 19.8 8 22 12 22Z"/><path fill="#FF2E9A" d="M6.4 13.9A6.6 6.6 0 0 1 6 12a6.6 6.6 0 0 1 .4-1.9L3 7.5A10 10 0 0 0 2 12a10 10 0 0 0 1 4.5l3.4-2.6Z"/><path fill="#fff" d="M12 6c1.5 0 2.8.5 3.9 1.5L18.7 4C17 2.4 14.7 1.5 12 1.5c-4 0-7.4 2.2-9 5.5l3.4 2.6C7.2 7.7 9.4 6 12 6Z"/></svg>
+      <p style="font-size:13.5px;line-height:1.5;margin:8px 0">Continue with your Google account.<br>Fast, secure, and no password to remember.</p>
       <p id="googleMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
-      <button id="googleLoginBtn" type="button" onclick="handleGoogleLogin()" class="btn btn-white" style="border:1.5px solid #FF2E9A">🔍 Continue with Google</button>
+      <button id="googleLoginBtn" type="button" onclick="handleGoogleLogin()" class="btn btn-white" style="border:1.5px solid #FF2E9A">Continue with Google</button>
+    </div>
+
+    <!-- FAST LOGIN - GUEST, NO EMAIL / NO GOOGLE NEEDED -->
+    <div id="authFast" class="auth-box" style="display:none">
+      <input id="fastName" class="input" placeholder="Choose a Display Name">
+      <p style="font-size:12px;opacity:.8;text-align:center;margin-bottom:9px;line-height:1.5">No email or Google account required.<br>Enter a name to continue instantly as a guest.</p>
+      <p id="fastMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
+      <button id="fastLoginBtn" type="button" onclick="handleFastLogin()" class="btn btn-gradient"><svg class="fg-icon" viewBox="0 0 24 24" fill="white"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg> Fast Login</button>
     </div>
 
     <div class="divider">OR</div>
-    <p class="terms-text" style="margin-top:0">By using this app you agree to the <u onclick="openInfo('terms')">Terms & Conditions</u> and <u onclick="openInfo('privacy')">Privacy Policy</u></p>
+    <p class="terms-text" style="margin-top:0">By using this app you agree to the <u onclick="openInfo('terms')">Terms &amp; Conditions</u> and <u onclick="openInfo('privacy')">Privacy Policy</u></p>
   </div>
 </div>
 
 <!-- HOME -->
 <div id="home" class="screen">
-  <div class="header"><div class="avatar" id="myAvatar">A</div><div style="flex:1"><b id="myName" style="font-size:14px">User</b><div style="font-size:11px;opacity:.6">Online • Nigeria</div></div><div class="coins-pill" onclick="showScreen('wallet')">🪙 <span id="myCoins">250</span> • 💎 <span id="myDiamonds">0</span></div></div>
-  <div style="padding:9px 12px;background:#111;display:flex;gap:8px"><button class="btn btn-pink" style="padding:11px;font-size:13.5px" onclick="startRandom()">🎲 Random Match</button><button class="btn btn-outline" style="padding:11px;font-size:13.5px" onclick="becomeHost()">📹 Become Host</button></div>
-  <div class="tabs"><div class="tab active" onclick="setTab(this)">🔥 Hot</div><div class="tab" onclick="setTab(this);showScreen('wallet')">💰 Wallet</div><div class="tab" onclick="setTab(this);showScreen('wallet')">🎁 Lucky Draw</div><div class="tab" onclick="setTab(this)">✨ New</div></div>
+  <div class="header"><div class="avatar" id="myAvatar">A</div><div style="flex:1"><b id="myName" style="font-size:14px">User</b><div style="font-size:11px;opacity:.6">Online &bull; Nigeria</div></div><div class="coins-pill" onclick="showScreen('wallet')"><svg class="fg-icon" viewBox="0 0 24 24" fill="#FFD700"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6" fill="#fff" opacity=".7"/></svg> <span id="myCoins">250</span> &bull; <svg class="fg-icon" viewBox="0 0 24 24" fill="#00E5FF"><path d="M12 2 20 12 12 22 4 12Z"/></svg> <span id="myDiamonds">0</span></div></div>
+  <div style="padding:9px 12px;background:#111;display:flex;gap:8px"><button class="btn btn-pink" style="padding:11px;font-size:13.5px" onclick="startRandom()"><svg class="fg-icon" viewBox="0 0 24 24" fill="white"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg> Random Match</button><button class="btn btn-outline" style="padding:11px;font-size:13.5px" onclick="becomeHost()"><svg class="fg-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg> Become Host</button></div>
+  <div class="tabs"><div class="tab active" onclick="setTab(this)">Hot</div><div class="tab" onclick="setTab(this);showScreen('wallet')">Wallet</div><div class="tab" onclick="setTab(this);showScreen('wallet')">Lucky Draw</div><div class="tab" onclick="setTab(this)">New</div></div>
   <div class="grid" id="hostsGrid"></div>
-  <div class="bottom-nav"><div class="nav-item active" onclick="showScreen('home')"><b>🏠</b>Home</div><div class="nav-item" onclick="startRandom()"><b>🎲</b>Match</div><div class="nav-item" onclick="openChats()"><b>💬</b>Chat</div><div class="nav-item" onclick="showScreen('wallet')"><b>👛</b>Wallet</div><div class="nav-item" onclick="logout()"><b>👤</b>Me</div></div>
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showScreen('home')"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9Z"/></svg>Home</div>
+    <div class="nav-item" onclick="startRandom()"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>Match</div>
+    <div class="nav-item" onclick="openChats()"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat</div>
+    <div class="nav-item" onclick="showScreen('wallet')"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="17" cy="12.5" r="1.5" fill="#111"/></svg>Wallet</div>
+    <div class="nav-item" onclick="logout()"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Me</div>
+  </div>
 </div>
 
 <!-- WALLET -->
 <div id="wallet" class="screen">
-  <div class="header"><b style="font-size:15px">👛 My Wallet</b><div style="flex:1"></div><button class="btn btn-small btn-outline" onclick="showScreen('home')" style="width:auto">✕ Close</button></div>
+  <div class="header"><b style="font-size:15px">My Wallet</b><div style="flex:1"></div><button class="btn btn-small btn-outline" onclick="showScreen('home')" style="width:auto">Close</button></div>
   <div style="padding:14px;overflow-y:auto;flex:1;background:#0a0a0a">
-    <div class="card" style="text-align:center;background:#ff2e7a"><h2 style="font-size:20px">🪙 <span id="walletCoins">250</span> Coins</h2><p style="font-size:12.5px">💎 <span id="walletDiamonds">0</span> Diamonds • 1 min video = 10 coins</p></div>
+    <div class="card" style="text-align:center;background:#ff2e7a"><h2 style="font-size:20px"><span id="walletCoins">250</span> Coins</h2><p style="font-size:12.5px"><span id="walletDiamonds">0</span> Diamonds &bull; 1 Minute Video = 10 Coins</p></div>
     <h3 style="margin:14px 0 9px;font-size:15px">Top Up Coins</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
-      <div class="card" style="text-align:center;cursor:pointer;font-size:13px" onclick="buyCoins(200,500)">🪙<br><b>200 Coins</b><br>₦500</div>
-      <div class="card" style="text-align:center;cursor:pointer;font-size:13px" onclick="buyCoins(1200,2000)">🪙<br><b>1200 Coins</b><br>₦2,000</div>
-      <div class="card" style="text-align:center;cursor:pointer;font-size:13px" onclick="buyCoins(3500,5000)">🪙<br><b>3500 Coins</b><br>₦5,000</div>
-      <div class="card" style="text-align:center;cursor:pointer;font-size:13px" onclick="buyCoins(8000,10000)">🪙<br><b>8000 Coins</b><br>₦10,000</div>
+      <div class="card" style="text-align:center;cursor:pointer;font-size:13px" onclick="buyCoins(200,500)"><b>200 Coins</b><br>NGN 500</div>
+      <div class="card" style="text-align:center;cursor:pointer;font-size:13px" onclick="buyCoins(1200,2000)"><b>1200 Coins</b><br>NGN 2,000</div>
+      <div class="card" style="text-align:center;cursor:pointer;font-size:13px" onclick="buyCoins(3500,5000)"><b>3500 Coins</b><br>NGN 5,000</div>
+      <div class="card" style="text-align:center;cursor:pointer;font-size:13px" onclick="buyCoins(8000,10000)"><b>8000 Coins</b><br>NGN 10,000</div>
     </div>
-    <div class="card" style="margin-top:12px"><h3 style="font-size:15px">🎁 Daily Lucky Draw</h3><button class="btn btn-pink" style="margin-top:8px" onclick="luckyDraw()">Spin Now 🎡</button><p id="luckyMsg" style="font-size:12px;text-align:center;margin-top:8px"></p></div>
+    <div class="card" style="margin-top:12px"><h3 style="font-size:15px">Daily Lucky Draw</h3><button class="btn btn-pink" style="margin-top:8px" onclick="luckyDraw()">Spin Now</button><p id="luckyMsg" style="font-size:12px;text-align:center;margin-top:8px"></p></div>
   </div>
 </div>
 
 <!-- VIDEO CALL -->
 <div id="call" class="screen" style="background:#000">
-  <div style="display:flex;justify-content:space-between;padding:9px 12px;background:#111;font-size:12.5px"><span>⏱ <span id="callTimer">00:00</span> • With <b id="callWith">Host</b></span><span>🪙 <span id="callCoins">250</span></span></div>
-  <div style="flex:1;background:#111;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><video id="remoteVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video><div id="remotePlaceholder" style="position:absolute;text-align:center;padding:16px"><div style="font-size:44px">💖</div><p style="font-size:14px">Connecting to <b id="callWith2">Host</b>...</p></div><div style="position:absolute;top:10px;right:10px;width:96px;height:132px;border-radius:14px;overflow:hidden;border:2px solid #fff;background:#222"><video id="localVideo" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video></div></div>
-  <div style="display:flex;gap:7px;padding:9px 12px;background:#111"><button class="btn btn-pink" style="padding:10px;font-size:13px" onclick="sendGift(10)">🌹 10</button><button class="btn btn-white" style="padding:10px;font-size:13px" onclick="sendGift(50)">🎁 50</button><button class="btn btn-outline" style="padding:10px;font-size:13px" onclick="sendGift(100)">💎 100</button><button class="btn btn-outline" style="padding:10px;font-size:13px" onclick="openChatFromCall()">💬 Chat</button></div>
-  <div class="call-controls"><button class="ctrl" onclick="toggleMute()" id="muteBtn">🎤</button><button class="ctrl" onclick="toggleCamera()" id="camBtn">📹</button><button class="ctrl" style="background:#ff2e7a" onclick="nextPerson()">⏭️</button><button class="ctrl red" onclick="endCall()">📞</button></div>
+  <div style="display:flex;justify-content:space-between;padding:9px 12px;background:#111;font-size:12.5px"><span><span id="callTimer">00:00</span> &bull; With <b id="callWith">Host</b></span><span><span id="callCoins">250</span> Coins</span></div>
+  <div style="flex:1;background:#111;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><video id="remoteVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video><div id="remotePlaceholder" style="position:absolute;text-align:center;padding:16px"><svg style="width:56px;height:56px;margin:0 auto" viewBox="0 0 24 24" fill="#FF2E9A"><path d="M12 21s-7.5-4.9-10-9.2C.3 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.4 3.6 3.7 6.8C19.5 16.1 12 21 12 21Z"/></svg><p style="font-size:14px">Connecting to <b id="callWith2">Host</b>...</p></div><div style="position:absolute;top:10px;right:10px;width:96px;height:132px;border-radius:14px;overflow:hidden;border:2px solid #fff;background:#222"><video id="localVideo" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video></div></div>
+  <div style="display:flex;gap:7px;padding:9px 12px;background:#111"><button class="btn btn-pink" style="padding:10px;font-size:13px" onclick="sendGift(10)">Gift 10</button><button class="btn btn-white" style="padding:10px;font-size:13px" onclick="sendGift(50)">Gift 50</button><button class="btn btn-outline" style="padding:10px;font-size:13px" onclick="sendGift(100)">Gift 100</button><button class="btn btn-outline" style="padding:10px;font-size:13px" onclick="openChatFromCall()">Chat</button></div>
+  <div class="call-controls"><button class="ctrl" onclick="toggleMute()" id="muteBtn"><svg style="width:22px;height:22px" viewBox="0 0 24 24" fill="white"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button class="ctrl" onclick="toggleCamera()" id="camBtn"><svg style="width:22px;height:22px" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></button><button class="ctrl" style="background:#ff2e7a" onclick="nextPerson()"><svg style="width:22px;height:22px" viewBox="0 0 24 24" fill="white"><path d="M5 4l10 8-10 8V4Z"/><path d="M17 4h3v16h-3V4Z"/></svg></button><button class="ctrl red" onclick="endCall()"><svg style="width:22px;height:22px" viewBox="0 0 24 24" fill="white"><path d="M6.6 10.8c1.5 3 3.6 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg></button></div>
 </div>
 
 <!-- CHAT -->
-<div id="chatModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px">💬 Chat with <span id="chatName">Host</span></h3><button class="btn btn-small btn-outline" onclick="closeModal('chatModal')" style="width:auto">✕</button></div><div id="chatMessages" style="height:190px;overflow-y:auto;background:#111;border-radius:12px;padding:10px;margin:12px 0"></div><div style="display:flex;gap:8px"><input id="chatInput" class="input" style="margin:0" placeholder="Type message..."><button class="btn btn-pink" style="width:72px;padding:12px" onclick="sendMessage()">Send</button></div></div></div>
-<div id="infoModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="infoTitle" style="font-size:16px">Terms & Conditions</h3><button class="btn btn-small btn-outline" onclick="closeModal('infoModal')" style="width:auto">✕ Close</button></div><div id="infoBody" style="font-size:13.5px;line-height:1.7;opacity:.9;margin-top:12px;white-space:pre-line"></div><button class="btn btn-gradient" style="margin-top:16px" onclick="closeModal('infoModal')">I Understand • Continue 💖</button></div></div>
+<div id="chatModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px">Chat with <span id="chatName">Host</span></h3><button class="btn btn-small btn-outline" onclick="closeModal('chatModal')" style="width:auto">Close</button></div><div id="chatMessages" style="height:190px;overflow-y:auto;background:#111;border-radius:12px;padding:10px;margin:12px 0"></div><div style="display:flex;gap:8px"><input id="chatInput" class="input" style="margin:0" placeholder="Type a message..."><button class="btn btn-pink" style="width:72px;padding:12px" onclick="sendMessage()">Send</button></div></div></div>
+<div id="infoModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="infoTitle" style="font-size:16px">Terms &amp; Conditions</h3><button class="btn btn-small btn-outline" onclick="closeModal('infoModal')" style="width:auto">Close</button></div><div id="infoBody" style="font-size:13.5px;line-height:1.7;opacity:.9;margin-top:12px;white-space:pre-line"></div><button class="btn btn-gradient" style="margin-top:16px" onclick="closeModal('infoModal')">I Understand &bull; Continue</button></div></div>
 
 <script>
 function showScreen(id){ document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); }); var el=document.getElementById(id); if(el){ el.classList.add('active'); } }
 function goToLogin(){ showScreen('login'); }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 function setTab(el){ document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); }); el.classList.add('active'); }
-function openInfo(type){ var title=document.getElementById('infoTitle'); var body=document.getElementById('infoBody'); if(type==='terms'){ title.innerText='Terms & Conditions'; body.innerText='Welcome to FriGurl!\n\n1. You must be 18+.\n2. Be kind, no harassment.\n3. No sexual content, no nudity.\n4. Real people only.\n5. Coins are for gifts and calls.'; } else { title.innerText='Privacy Policy'; body.innerText='Your privacy matters:\n\n1. We only collect name, phone, profile.\n2. Calls are private, not recorded.\n3. Never share password.\n4. We do not sell data.'; } document.getElementById('infoModal').classList.add('open'); }
+function openInfo(type){ var title=document.getElementById('infoTitle'); var body=document.getElementById('infoBody'); if(type==='terms'){ title.innerText='Terms & Conditions'; body.innerText='Welcome to FriGurl.\n\n1. You must be 18 years or older.\n2. Please be kind and respectful. Harassment is not allowed.\n3. Sexual content and nudity are not allowed.\n4. Only real profiles are allowed.\n5. Coins are used for gifts and video calls.'; } else { title.innerText='Privacy Policy'; body.innerText='Your privacy matters.\n\n1. We only collect the name and contact details you provide.\n2. Video calls are private and are not recorded.\n3. Please never share your password.\n4. We do not sell your data.'; } document.getElementById('infoModal').classList.add('open'); }
 function switchAuth(type){
   document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('authPhone').style.display='none'; document.getElementById('authEmail').style.display='none'; document.getElementById('authGoogle').style.display='none';
-  if(type==='phone'){ document.getElementById('tabPhone').classList.add('active'); document.getElementById('authPhone').style.display='block'; }
+  document.getElementById('authEmail').style.display='none'; document.getElementById('authGoogle').style.display='none'; document.getElementById('authFast').style.display='none';
   if(type==='email'){ document.getElementById('tabEmail').classList.add('active'); document.getElementById('authEmail').style.display='block'; }
   if(type==='google'){ document.getElementById('tabGoogle').classList.add('active'); document.getElementById('authGoogle').style.display='block'; }
+  if(type==='fast'){ document.getElementById('tabFast').classList.add('active'); document.getElementById('authFast').style.display='block'; }
 }
 document.addEventListener('DOMContentLoaded', function(){ var btn=document.getElementById('getStartedBtn'); if(btn){ btn.addEventListener('click', goToLogin); btn.addEventListener('touchend', function(e){ e.preventDefault(); goToLogin(); }); btn.onclick = goToLogin; } });
 </script>
@@ -179,41 +184,18 @@ let supabaseClient=null;
 try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ console.log(e); }
 let currentUser=null, allHosts=[], currentHost=null, callInterval=null, callSeconds=0, localStream=null, isMuted=false, isCamOff=false;
 
-// --- PHONE LOGIN - FIXED WITH maybeSingle ---
-async function handlePhoneLogin(){
-  const btn=document.getElementById('fastLoginBtn'); const name=document.getElementById('loginName').value.trim(); const phone=document.getElementById('loginPhone').value.trim(); const password=document.getElementById('loginPassword').value.trim(); const msg=document.getElementById('loginMsg');
-  if(!phone||!password){ msg.innerText="Please enter phone and password"; return; }
-  btn.disabled=true; btn.innerText="Logging in..."; msg.innerText="Please wait...";
-  try{
-    let {data:user} = await supabaseClient.from('profiles').select('*').eq('phone',phone).maybeSingle();
-    if(user){
-      if(user.password!==password){ msg.innerText="Wrong password"; btn.disabled=false; btn.innerText="Fast Login"; return; }
-      currentUser=user;
-    } else {
-      if(!name){ msg.innerText="Please enter your name for new account"; btn.disabled=false; btn.innerText="Fast Login"; return; }
-      let {data:newUser,[STRIPPED] = await supabaseClient.from('profiles').insert([{phone,name,password,coins:250}]).select().single();
-      if(error) throw error; currentUser=newUser;
-    }
-    localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); await loadHosts(); showScreen('home');
-  }catch(e){ msg.innerText="Error: "+e.message; btn.disabled=false; btn.innerText="Fast Login"; }
-}
-
-// --- EMAIL LOGIN - REAL SUPABASE AUTH ---
 async function handleEmailLogin(){
   const btn=document.getElementById('emailLoginBtn'); const name=document.getElementById('emailName').value.trim(); const email=document.getElementById('emailInput').value.trim(); const password=document.getElementById('emailPassword').value.trim(); const msg=document.getElementById('emailMsg');
-  if(!email||!password){ msg.innerText="Please enter email and password"; return; }
-  if(password.length<6){ msg.innerText="Password must be 6+ characters"; return; }
-  btn.disabled=true; btn.innerText="Please wait..."; msg.innerText="Checking...";
+  if(!email||!password){ msg.innerText="Please enter your email and password."; return; }
+  if(password.length<6){ msg.innerText="Password must contain at least 6 characters."; return; }
+  btn.disabled=true; btn.innerText="Please wait..."; msg.innerText="Verifying your account...";
   try{
     let {data:signIn} = await supabaseClient.auth.signInWithPassword({email, password});
-    if(signIn && signIn.user){
-      await syncProfileFromAuth(signIn.user, name || email.split('@')[0]);
-      msg.innerText="Welcome back!"; showScreen('home'); return;
-    }
+    if(signIn && signIn.user){ await syncProfileFromAuth(signIn.user, name || email.split('@')[0]); msg.innerText="Welcome back."; showScreen('home'); return; }
     let {data:signUp, error:signUpError} = await supabaseClient.auth.signUp({email, password});
     if(signUpError) throw signUpError;
-    if(signUp.user){ await syncProfileFromAuth(signUp.user, name || email.split('@')[0]); msg.innerText="Account created! Welcome!"; showScreen('home'); }
-  }catch(e){ msg.innerText="Error: "+e.message; } finally { btn.disabled=false; btn.innerText="Login with Email"; }
+    if(signUp.user){ await syncProfileFromAuth(signUp.user, name || email.split('@')[0]); msg.innerText="Account created. Welcome to FriGurl."; showScreen('home'); }
+  }catch(e){ msg.innerText="Error: "+e.message; } finally { btn.disabled=false; btn.innerText="Continue with Email"; }
 }
 async function syncProfileFromAuth(authUser, displayName){
   let {data:existing} = await supabaseClient.from('profiles').select('*').eq('phone', authUser.email).maybeSingle();
@@ -224,38 +206,45 @@ async function syncProfileFromAuth(authUser, displayName){
   }
   if(currentUser){ localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); await loadHosts(); }
 }
-
-// --- GOOGLE LOGIN - REAL ---
 async function handleGoogleLogin(){
   const msg=document.getElementById('googleMsg'); msg.innerText="Opening Google...";
   try{
     const {error} = await supabaseClient.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin + window.location.pathname } });
     if(error) throw error;
-  }catch(e){ msg.innerText="Error: "+e.message + " - Enable Google in Supabase > Authentication > Providers"; }
+  }catch(e){ msg.innerText="Error: "+e.message + ". Please enable Google in Supabase Authentication Providers."; }
 }
-
+async function handleFastLogin(){
+  const btn=document.getElementById('fastLoginBtn'); const name=document.getElementById('fastName').value.trim(); const msg=document.getElementById('fastMsg');
+  if(!name){ msg.innerText="Please enter a display name to continue."; return; }
+  btn.disabled=true; btn.innerText="Please wait..."; msg.innerText="Creating your guest account...";
+  try{
+    const guestId = 'guest_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+    let {data:newUser,[STRIPPED] = await supabaseClient.from('profiles').insert([{phone:guestId, name:name, password:'guest', coins:250}]).select().single();
+    if(error) throw error; currentUser=newUser;
+    localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); await loadHosts(); showScreen('home');
+  }catch(e){ msg.innerText="Error: "+e.message; btn.disabled=false; btn.innerText="Fast Login"; }
+}
 function updateMeUI(){ if(!currentUser) return; document.getElementById('myName').innerText=currentUser.name; document.getElementById('myAvatar').innerText=currentUser.name.charAt(0).toUpperCase(); document.getElementById('myCoins').innerText=currentUser.coins; document.getElementById('myDiamonds').innerText=currentUser.diamonds||0; document.getElementById('walletCoins').innerText=currentUser.coins; document.getElementById('walletDiamonds').innerText=currentUser.diamonds||0; document.getElementById('callCoins').innerText=currentUser.coins; }
 async function updateCoins(n){ currentUser.coins=n; updateMeUI(); if(supabaseClient) await supabaseClient.from('profiles').update({coins:n}).eq('id',currentUser.id); localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); }
 async function loadHosts(){ if(!currentUser || !supabaseClient) return; let {data} = await supabaseClient.from('profiles').select('*').eq('is_host',true).eq('is_online',true).neq('id',currentUser.id); allHosts=data||[]; renderHosts(); }
-function renderHosts(){ const grid=document.getElementById('hostsGrid'); if(!grid) return; if(allHosts.length===0){ grid.innerHTML=`<div style="grid-column:1/3;text-align:center;padding:32px 16px"><div style="font-size:44px">💖</div><h3 style="font-size:16px;margin:8px 0">No hosts online yet</h3><p style="font-size:13px">Be the first! Real people only.</p><button onclick="becomeHost()" class="btn btn-pink" style="margin-top:12px">📹 Become a Host & Go Live</button></div>`; return; } grid.innerHTML=allHosts.map(h=>`<div class="host-card" onclick="openHost('${h.id}')"><img src="${h.avatar||'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400'}"><div class="host-info"><div style="font-size:13px"><span class="live-dot"></span><b>${h.name}</b> • ${h.country||'Nigeria'}</div><div style="font-size:11px;opacity:.8">${h.bio||'Hey! Lets chat'}</div><div style="font-size:11px;margin-top:3px">📹 Video Call • 💬 Chat</div></div></div>`).join(''); }
-function openHost(id){ currentHost=allHosts.find(h=>h.id===id); if(!currentHost) return; document.getElementById('chatName').innerText=currentHost.name; document.getElementById('chatMessages').innerHTML=`<div style="background:#ff2e7a;padding:8px 12px;border-radius:12px;margin-bottom:8px;display:inline-block;font-size:13px">Hi ${currentUser.name}! 💖 Want to video chat?</div><br><button onclick="startCallFromChat()" class="btn btn-white" style="margin-top:4px">📹 Start Video Call</button>`; document.getElementById('chatModal').classList.add('open'); }
+function renderHosts(){ const grid=document.getElementById('hostsGrid'); if(!grid) return; if(allHosts.length===0){ grid.innerHTML=`<div style="grid-column:1/3;text-align:center;padding:32px 16px"><svg style="width:56px;height:56px;margin:0 auto" viewBox="0 0 24 24" fill="#FF2E9A"><path d="M12 21s-7.5-4.9-10-9.2C.3 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.4 3.6 3.7 6.8C19.5 16.1 12 21 12 21Z"/></svg><h3 style="font-size:16px;margin:8px 0">No Hosts Are Online Yet</h3><p style="font-size:13px">Be the first to go live.</p><button onclick="becomeHost()" class="btn btn-pink" style="margin-top:12px">Become a Host and Go Live</button></div>`; return; } grid.innerHTML=allHosts.map(h=>`<div class="host-card" onclick="openHost('${h.id}')"><img src="${h.avatar||'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400'}"><div class="host-info"><div style="font-size:13px"><span class="live-dot"></span><b>${h.name}</b> &bull; ${h.country||'Nigeria'}</div><div style="font-size:11px;opacity:.8">${h.bio||'Hello! Let us chat'}</div><div style="font-size:11px;margin-top:3px">Video Call &bull; Chat</div></div></div>`).join(''); }
+function openHost(id){ currentHost=allHosts.find(h=>h.id===id); if(!currentHost) return; document.getElementById('chatName').innerText=currentHost.name; document.getElementById('chatMessages').innerHTML=`<div style="background:#ff2e7a;padding:8px 12px;border-radius:12px;margin-bottom:8px;display:inline-block;font-size:13px">Hello ${currentUser.name}! Would you like to start a video chat?</div><br><button onclick="startCallFromChat()" class="btn btn-white" style="margin-top:4px">Start Video Call</button>`; document.getElementById('chatModal').classList.add('open'); }
 function startCallFromChat(){ closeModal('chatModal'); startCall(currentHost); }
 function openChatFromCall(){ if(currentHost) document.getElementById('chatName').innerText=currentHost.name; document.getElementById('chatModal').classList.add('open'); }
-async function becomeHost(){ if(!currentUser){ alert("Please login first"); showScreen('login'); return; } let ok=confirm("Become a Host? You must be 18+."); if(!ok) return; await supabaseClient.from('profiles').update({is_host:true,is_online:true}).eq('id',currentUser.id); currentUser.is_host=true; alert("Congrats! You are now a Host! 🎉"); await loadHosts(); }
-async function startRandom(){ await loadHosts(); if(allHosts.length===0){ alert("No hosts online yet. Invite friends!"); return; } startCall(allHosts[Math.floor(Math.random()*allHosts.length)]); }
-async function startCall(host){ currentHost=host; document.getElementById('callWith').innerText=host.name; document.getElementById('callWith2').innerText=host.name; showScreen('call'); try{ localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); document.getElementById('localVideo').srcObject=localStream; }catch(e){ alert("Allow camera & mic"); } callSeconds=0; clearInterval(callInterval); callInterval=setInterval(async()=>{ callSeconds++; let m=String(Math.floor(callSeconds/60)).padStart(2,'0'); let s=String(callSeconds%60).padStart(2,'0'); document.getElementById('callTimer').innerText=m+":"+s; if(callSeconds%60===0){ if(currentUser.coins<10){ alert("Out of coins! Top up."); endCall(); return; } await updateCoins(currentUser.coins-10); } },1000); }
-function toggleMute(){ isMuted=!isMuted; if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted); document.getElementById('muteBtn').innerText=isMuted?'🔇':'🎤'; }
-function toggleCamera(){ isCamOff=!isCamOff; if(localStream) localStream.getVideoTracks().forEach(t=>t.enabled=!isCamOff); document.getElementById('camBtn').innerText=isCamOff?'📷':'📹'; }
+async function becomeHost(){ if(!currentUser){ alert("Please log in first."); showScreen('login'); return; } let ok=confirm("Would you like to become a Host? You must be 18 or older."); if(!ok) return; await supabaseClient.from('profiles').update({is_host:true,is_online:true}).eq('id',currentUser.id); currentUser.is_host=true; alert("Congratulations! You are now a Host."); await loadHosts(); }
+async function startRandom(){ await loadHosts(); if(allHosts.length===0){ alert("No hosts are online yet. Please invite friends to become hosts."); return; } startCall(allHosts[Math.floor(Math.random()*allHosts.length)]); }
+async function startCall(host){ currentHost=host; document.getElementById('callWith').innerText=host.name; document.getElementById('callWith2').innerText=host.name; showScreen('call'); try{ localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); document.getElementById('localVideo').srcObject=localStream; }catch(e){ alert("Please allow camera and microphone access."); } callSeconds=0; clearInterval(callInterval); callInterval=setInterval(async()=>{ callSeconds++; let m=String(Math.floor(callSeconds/60)).padStart(2,'0'); let s=String(callSeconds%60).padStart(2,'0'); document.getElementById('callTimer').innerText=m+":"+s; if(callSeconds%60===0){ if(currentUser.coins<10){ alert("You are out of coins. Please top up."); endCall(); return; } await updateCoins(currentUser.coins-10); } },1000); }
+function toggleMute(){ isMuted=!isMuted; if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted); }
+function toggleCamera(){ isCamOff=!isCamOff; if(localStream) localStream.getVideoTracks().forEach(t=>t.enabled=!isCamOff); }
 async function nextPerson(){ endCall(false); setTimeout(()=>startRandom(),300); }
 function endCall(goHome=true){ clearInterval(callInterval); if(localStream) localStream.getTracks().forEach(t=>t.stop()); if(goHome) showScreen('home'); }
 function sendMessage(){ let inp=document.getElementById('chatInput'); if(!inp.value.trim()) return; document.getElementById('chatMessages').innerHTML+=`<div style="text-align:right;margin:6px 0"><span style="background:#222;padding:8px 12px;border-radius:12px;display:inline-block;font-size:13px">${inp.value}</span></div>`; inp.value=''; }
-function openChats(){ if(!currentUser) return; if(allHosts.length===0){ alert("No chats yet. Tap a host on Home!"); showScreen('home'); } else { openHost(allHosts[0].id); } }
-async function sendGift(a){ if(currentUser.coins<a){ alert("Not enough coins!"); showScreen('wallet'); return; } await updateCoins(currentUser.coins-a); alert(`You sent ${a} coins gift to ${currentHost?.name} 🎁`); }
-async function buyCoins(c,p){ let ok=confirm(`Buy ${c} coins for ₦${p}?`); if(!ok) return; await updateCoins(currentUser.coins+c); alert(`Success! +${c} coins 🎉`); }
-async function luckyDraw(){ let win=[10,20,50,100][Math.floor(Math.random()*4)]; await updateCoins(currentUser.coins+win); document.getElementById('luckyMsg').innerText=`You won +${win} coins! 🎉`; }
+function openChats(){ if(!currentUser) return; if(allHosts.length===0){ alert("No chats yet. Please select a host on the Home page."); showScreen('home'); } else { openHost(allHosts[0].id); } }
+async function sendGift(a){ if(currentUser.coins<a){ alert("You do not have enough coins."); showScreen('wallet'); return; } await updateCoins(currentUser.coins-a); alert(`You sent a ${a} coin gift.`); }
+async function buyCoins(c,p){ let ok=confirm(`Would you like to purchase ${c} coins for NGN ${p}?`); if(!ok) return; await updateCoins(currentUser.coins+c); alert(`Success! ${c} coins have been added.`); }
+async function luckyDraw(){ let win=[10,20,50,100][Math.floor(Math.random()*4)]; await updateCoins(currentUser.coins+win); document.getElementById('luckyMsg').innerText=`You won ${win} coins!`; }
 function logout(){ localStorage.removeItem('frigurl_user'); currentUser=null; if(supabaseClient) supabaseClient.auth.signOut(); showScreen('login'); }
 window.addEventListener('load', async()=>{
-  // If Google just returned, Supabase go auto login
   if(supabaseClient){
     const {data:{session}} = await supabaseClient.auth.getSession();
     if(session && session.user){ await syncProfileFromAuth(session.user, session.user.user_metadata?.full_name || session.user.email.split('@')[0]); showScreen('home'); return; }
