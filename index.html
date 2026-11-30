@@ -11,9 +11,10 @@ body{background:#000;color:#fff;overflow:hidden;height:100dvh}
 .screen{display:none;height:100dvh;width:100%;position:relative;overflow:hidden;flex-direction:column}
 .screen.active{display:flex!important}
 video.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
-.overlay-dim{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.68),rgba(0,0,0,.08) 48%,rgba(0,0,0,.22));z-index:1;pointer-events:none}
+.overlay-dim{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.08) 48%,rgba(0,0,0,.22));z-index:1;pointer-events:none}
 .btn{width:100%;padding:14px 16px;border-radius:999px;border:none;font-weight:700;font-size:16px;cursor:pointer;line-height:1;position:relative;z-index:10}
 .btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6}
 .btn-pink{background:#ff2e7a;color:#fff}
 .btn-gradient{background:linear-gradient(90deg,#FF2E9A,#FF8A00);color:#fff;border:1.5px solid #FF2E9A;box-shadow:0 0 18px rgba(255,46,154,.55),0 6px 18px rgba(0,0,0,.4);text-shadow:0 1px 4px rgba(0,0,0,.4)}
 .btn-white{background:#fff;color:#000}
@@ -44,10 +45,17 @@ video.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover
 .ctrl.red{background:#ff2e2e}
 .logo-pill{background:#000;border:2.5px solid #FFD700;border-radius:999px;padding:8px 10px;text-align:center;box-shadow:0 0 22px rgba(255,46,154,.55),0 0 22px rgba(255,215,0,.25);max-width:320px;width:100%;margin:0 auto;position:relative;z-index:5}
 .logo-pill span{font-size:36px;font-weight:900;line-height:1}
-.subtitle{text-align:center;font-size:14px;margin:13px 0 16px;color:#fff;text-shadow:0 0 8px #FF2E9A,0 1px 3px #000,0 0 14px rgba(255,46,154,.7);font-weight:600;position:relative;z-index:5}
-.terms-text{text-align:center;font-size:12.5px;margin-top:13px;line-height:1.6;color:#fff;text-shadow:0 0 8px #FF2E9A,0 1px 3px #000;position:relative;z-index:5}
+.subtitle{text-align:center;font-size:14px;margin:13px 0 12px;color:#fff;text-shadow:0 0 8px #FF2E9A,0 1px 3px #000,0 0 14px rgba(255,46,154,.7);font-weight:600;position:relative;z-index:5}
+.terms-text{text-align:center;font-size:12.5px;margin-top:11px;line-height:1.6;color:#fff;text-shadow:0 0 8px #FF2E9A,0 1px 3px #000;position:relative;z-index:5}
 .terms-text u{color:#FF2E9A;cursor:pointer;text-decoration:underline;text-shadow:0 0 8px #FF2E9A}
-.middle-down{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px calc(16vh + env(safe-area-inset-bottom))}
+.middle-down{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px calc(8vh + env(safe-area-inset-bottom))}
+/* AUTH TABS - PROFESSIONAL */
+.auth-tabs{display:flex;background:rgba(0,0,0,.72);border:1px solid #FF2E9A;border-radius:999px;padding:4px;margin-bottom:10px;position:relative;z-index:5}
+.auth-tab{flex:1;text-align:center;padding:9px 4px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;color:#ccc}
+.auth-tab.active{background:#FF2E9A;color:#fff;box-shadow:0 0 12px rgba(255,46,154,.6)}
+.auth-box{background:rgba(0,0,0,.72);backdrop-filter:blur(10px);border-radius:16px;padding:13px;margin-bottom:11px;position:relative;z-index:5;border:1px solid #FF2E9A}
+.divider{display:flex;align-items:center;gap:10px;font-size:11px;opacity:.7;margin:10px 0;position:relative;z-index:5}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.3)}
 </style>
 </head>
 <body>
@@ -64,21 +72,50 @@ video.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover
   </div>
 </div>
 
-<!-- LOGIN / AUTHENTICATION - SAME DANCING LADY -->
+<!-- LOGIN / AUTH - PHONE + EMAIL + GOOGLE -->
 <div id="login" class="screen">
   <video class="bg-video" autoplay muted loop playsinline src="https://res.cloudinary.com/njtm5k0o/video/upload/v1795988886/pinterest_1121396376007846921__1795970452616_Pinterest_video_1121396376007846921_MP4_720x1280.mp4"></video>
   <div class="overlay-dim"></div>
   <div class="middle-down">
     <div class="logo-pill"><span style="color:#FF2E9A;text-shadow:0 0 14px #FF2E9A,0 0 22px #FF2E9A">Fri</span><span style="color:#FFD700;text-shadow:0 0 14px #FFD700,0 0 22px #FF2E9A">Gurl</span></div>
     <p class="subtitle">Live Video Chat • Real African Girls</p>
-    <div id="loginForm" style="display:none;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);border-radius:16px;padding:13px;margin-bottom:12px;position:relative;z-index:5;border:1px solid #FF2E9A">
+
+    <!-- AUTH TABS -->
+    <div class="auth-tabs">
+      <div id="tabPhone" class="auth-tab active" onclick="switchAuth('phone')">📱 Phone</div>
+      <div id="tabEmail" class="auth-tab" onclick="switchAuth('email')">✉️ Email</div>
+      <div id="tabGoogle" class="auth-tab" onclick="switchAuth('google')">🔍 Google</div>
+    </div>
+
+    <!-- PHONE FORM -->
+    <div id="authPhone" class="auth-box">
       <input id="loginName" class="input" placeholder="Your Name (e.g. Ada)">
-      <input id="loginPhone" class="input" placeholder="Phone Number">
+      <input id="loginPhone" class="input" placeholder="Phone Number (e.g. 0803...)">
       <input id="loginPassword" type="password" class="input" placeholder="Password">
       <p id="loginMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
+      <button id="fastLoginBtn" type="button" onclick="handlePhoneLogin()" class="btn btn-gradient">Fast Login</button>
     </div>
-    <button id="fastLoginBtn" type="button" onclick="handleFastLogin()" class="btn btn-gradient">Fast Login</button>
-    <p class="terms-text">By using this app you agree to the <u onclick="openInfo('terms')">Terms & Conditions</u> and <u onclick="openInfo('privacy')">Privacy Policy</u></p>
+
+    <!-- EMAIL FORM -->
+    <div id="authEmail" class="auth-box" style="display:none">
+      <input id="emailName" class="input" placeholder="Your Name (e.g. Ada)">
+      <input id="emailInput" type="email" class="input" placeholder="Email (e.g. ada@gmail.com)">
+      <input id="emailPassword" type="password" class="input" placeholder="Password (min 6)">
+      <p id="emailMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
+      <button id="emailLoginBtn" type="button" onclick="handleEmailLogin()" class="btn btn-gradient">Login with Email</button>
+      <p style="font-size:11px;text-align:center;opacity:.7;margin-top:8px">New? Same button go create your account automatically</p>
+    </div>
+
+    <!-- GOOGLE FORM -->
+    <div id="authGoogle" class="auth-box" style="display:none;text-align:center">
+      <div style="font-size:36px">🔍</div>
+      <p style="font-size:13.5px;line-height:1.5;margin:8px 0">Continue with your Google account.<br>Fast, safe, no password to remember.</p>
+      <p id="googleMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
+      <button id="googleLoginBtn" type="button" onclick="handleGoogleLogin()" class="btn btn-white" style="border:1.5px solid #FF2E9A">🔍 Continue with Google</button>
+    </div>
+
+    <div class="divider">OR</div>
+    <p class="terms-text" style="margin-top:0">By using this app you agree to the <u onclick="openInfo('terms')">Terms & Conditions</u> and <u onclick="openInfo('privacy')">Privacy Policy</u></p>
   </div>
 </div>
 
@@ -117,53 +154,86 @@ video.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover
 
 <!-- CHAT -->
 <div id="chatModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px">💬 Chat with <span id="chatName">Host</span></h3><button class="btn btn-small btn-outline" onclick="closeModal('chatModal')" style="width:auto">✕</button></div><div id="chatMessages" style="height:190px;overflow-y:auto;background:#111;border-radius:12px;padding:10px;margin:12px 0"></div><div style="display:flex;gap:8px"><input id="chatInput" class="input" style="margin:0" placeholder="Type message..."><button class="btn btn-pink" style="width:72px;padding:12px" onclick="sendMessage()">Send</button></div></div></div>
-
-<!-- TERMS POPUP -->
 <div id="infoModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="infoTitle" style="font-size:16px">Terms & Conditions</h3><button class="btn btn-small btn-outline" onclick="closeModal('infoModal')" style="width:auto">✕ Close</button></div><div id="infoBody" style="font-size:13.5px;line-height:1.7;opacity:.9;margin-top:12px;white-space:pre-line"></div><button class="btn btn-gradient" style="margin-top:16px" onclick="closeModal('infoModal')">I Understand • Continue 💖</button></div></div>
 
-<!-- NAVIGATION FIRST - NEVER CRASH -->
 <script>
 function showScreen(id){ document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); }); var el=document.getElementById(id); if(el){ el.classList.add('active'); } }
 function goToLogin(){ showScreen('login'); }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 function setTab(el){ document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); }); el.classList.add('active'); }
-function openInfo(type){
-  var title=document.getElementById('infoTitle'); var body=document.getElementById('infoBody');
-  if(type==='terms'){ title.innerText='Terms & Conditions'; body.innerText='Welcome to FriGurl!\n\n1. You must be 18+.\n2. Be kind, no harassment.\n3. No sexual content, no nudity.\n4. Real people only.\n5. Coins are for gifts and calls.'; }
-  else { title.innerText='Privacy Policy'; body.innerText='Your privacy matters:\n\n1. We only collect name, phone, profile.\n2. Calls are private, not recorded.\n3. Never share password.\n4. We do not sell data.'; }
-  document.getElementById('infoModal').classList.add('open');
+function openInfo(type){ var title=document.getElementById('infoTitle'); var body=document.getElementById('infoBody'); if(type==='terms'){ title.innerText='Terms & Conditions'; body.innerText='Welcome to FriGurl!\n\n1. You must be 18+.\n2. Be kind, no harassment.\n3. No sexual content, no nudity.\n4. Real people only.\n5. Coins are for gifts and calls.'; } else { title.innerText='Privacy Policy'; body.innerText='Your privacy matters:\n\n1. We only collect name, phone, profile.\n2. Calls are private, not recorded.\n3. Never share password.\n4. We do not sell data.'; } document.getElementById('infoModal').classList.add('open'); }
+function switchAuth(type){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('authPhone').style.display='none'; document.getElementById('authEmail').style.display='none'; document.getElementById('authGoogle').style.display='none';
+  if(type==='phone'){ document.getElementById('tabPhone').classList.add('active'); document.getElementById('authPhone').style.display='block'; }
+  if(type==='email'){ document.getElementById('tabEmail').classList.add('active'); document.getElementById('authEmail').style.display='block'; }
+  if(type==='google'){ document.getElementById('tabGoogle').classList.add('active'); document.getElementById('authGoogle').style.display='block'; }
 }
-document.addEventListener('DOMContentLoaded', function(){
-  var btn=document.getElementById('getStartedBtn');
-  if(btn){ btn.addEventListener('click', goToLogin); btn.addEventListener('touchend', function(e){ e.preventDefault(); goToLogin(); }); btn.onclick = goToLogin; }
-});
+document.addEventListener('DOMContentLoaded', function(){ var btn=document.getElementById('getStartedBtn'); if(btn){ btn.addEventListener('click', goToLogin); btn.addEventListener('touchend', function(e){ e.preventDefault(); goToLogin(); }); btn.onclick = goToLogin; } });
 </script>
 
-<!-- REAL SUPABASE - YOUR KEYS INSERTED BY TEACHER -->
 <script>
 const SUPABASE_URL = "https://oypkdcmmhqdqhyssqykd.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95cGtkY21taHFkcWh5c3NxeWtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NDk5MzMsImV4cCI6MjExMTUyNTkzM30.5xs3JPCOburlrK7NjEKGDpk-HriCmIlnXh4qJZeZFuo";
 let supabaseClient=null;
-try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ console.log('Supabase error', e); }
+try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ console.log(e); }
+let currentUser=null, allHosts=[], currentHost=null, callInterval=null, callSeconds=0, localStream=null, isMuted=false, isCamOff=false;
 
-let currentUser=null, allHosts=[], currentHost=null, callInterval=null, callSeconds=0, localStream=null, isMuted=false, isCamOff=false, loginStep=0;
-function handleFastLogin(){ if(loginStep===0){ document.getElementById('loginForm').style.display='block'; loginStep=1; return; } handleLogin(); }
-async function handleLogin(){
-  const name=document.getElementById('loginName').value.trim(); const phone=document.getElementById('loginPhone').value.trim(); const password=document.getElementById('loginPassword').value.trim(); const msg=document.getElementById('loginMsg');
+// --- PHONE LOGIN - FIXED WITH maybeSingle ---
+async function handlePhoneLogin(){
+  const btn=document.getElementById('fastLoginBtn'); const name=document.getElementById('loginName').value.trim(); const phone=document.getElementById('loginPhone').value.trim(); const password=document.getElementById('loginPassword').value.trim(); const msg=document.getElementById('loginMsg');
   if(!phone||!password){ msg.innerText="Please enter phone and password"; return; }
-  if(!supabaseClient){ msg.innerText="Connecting... please try again"; return; }
-  msg.innerText="Logging in...";
+  btn.disabled=true; btn.innerText="Logging in..."; msg.innerText="Please wait...";
   try{
-    let {data:user} = await supabaseClient.from('profiles').select('*').eq('phone',phone).single();
-    if(user){ if(user.password!==password){ msg.innerText="Wrong password"; return; } currentUser=user; }
-    else {
-      if(!name){ msg.innerText="Please enter your name for new account"; return; }
+    let {data:user} = await supabaseClient.from('profiles').select('*').eq('phone',phone).maybeSingle();
+    if(user){
+      if(user.password!==password){ msg.innerText="Wrong password"; btn.disabled=false; btn.innerText="Fast Login"; return; }
+      currentUser=user;
+    } else {
+      if(!name){ msg.innerText="Please enter your name for new account"; btn.disabled=false; btn.innerText="Fast Login"; return; }
       let {data:newUser,[STRIPPED] = await supabaseClient.from('profiles').insert([{phone,name,password,coins:250}]).select().single();
       if(error) throw error; currentUser=newUser;
     }
     localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); await loadHosts(); showScreen('home');
-  }catch(e){ msg.innerText="Error: "+e.message; }
+  }catch(e){ msg.innerText="Error: "+e.message; btn.disabled=false; btn.innerText="Fast Login"; }
 }
+
+// --- EMAIL LOGIN - REAL SUPABASE AUTH ---
+async function handleEmailLogin(){
+  const btn=document.getElementById('emailLoginBtn'); const name=document.getElementById('emailName').value.trim(); const email=document.getElementById('emailInput').value.trim(); const password=document.getElementById('emailPassword').value.trim(); const msg=document.getElementById('emailMsg');
+  if(!email||!password){ msg.innerText="Please enter email and password"; return; }
+  if(password.length<6){ msg.innerText="Password must be 6+ characters"; return; }
+  btn.disabled=true; btn.innerText="Please wait..."; msg.innerText="Checking...";
+  try{
+    let {data:signIn} = await supabaseClient.auth.signInWithPassword({email, password});
+    if(signIn && signIn.user){
+      await syncProfileFromAuth(signIn.user, name || email.split('@')[0]);
+      msg.innerText="Welcome back!"; showScreen('home'); return;
+    }
+    let {data:signUp, error:signUpError} = await supabaseClient.auth.signUp({email, password});
+    if(signUpError) throw signUpError;
+    if(signUp.user){ await syncProfileFromAuth(signUp.user, name || email.split('@')[0]); msg.innerText="Account created! Welcome!"; showScreen('home'); }
+  }catch(e){ msg.innerText="Error: "+e.message; } finally { btn.disabled=false; btn.innerText="Login with Email"; }
+}
+async function syncProfileFromAuth(authUser, displayName){
+  let {data:existing} = await supabaseClient.from('profiles').select('*').eq('phone', authUser.email).maybeSingle();
+  if(existing){ currentUser=existing; }
+  else {
+    let {data:newUser,[STRIPPED] = await supabaseClient.from('profiles').insert([{phone:authUser.email, name:displayName, password:'oauth', coins:250, email:authUser.email}]).select().single();
+    if(!error) currentUser=newUser;
+  }
+  if(currentUser){ localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); await loadHosts(); }
+}
+
+// --- GOOGLE LOGIN - REAL ---
+async function handleGoogleLogin(){
+  const msg=document.getElementById('googleMsg'); msg.innerText="Opening Google...";
+  try{
+    const {error} = await supabaseClient.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin + window.location.pathname } });
+    if(error) throw error;
+  }catch(e){ msg.innerText="Error: "+e.message + " - Enable Google in Supabase > Authentication > Providers"; }
+}
+
 function updateMeUI(){ if(!currentUser) return; document.getElementById('myName').innerText=currentUser.name; document.getElementById('myAvatar').innerText=currentUser.name.charAt(0).toUpperCase(); document.getElementById('myCoins').innerText=currentUser.coins; document.getElementById('myDiamonds').innerText=currentUser.diamonds||0; document.getElementById('walletCoins').innerText=currentUser.coins; document.getElementById('walletDiamonds').innerText=currentUser.diamonds||0; document.getElementById('callCoins').innerText=currentUser.coins; }
 async function updateCoins(n){ currentUser.coins=n; updateMeUI(); if(supabaseClient) await supabaseClient.from('profiles').update({coins:n}).eq('id',currentUser.id); localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); }
 async function loadHosts(){ if(!currentUser || !supabaseClient) return; let {data} = await supabaseClient.from('profiles').select('*').eq('is_host',true).eq('is_online',true).neq('id',currentUser.id); allHosts=data||[]; renderHosts(); }
@@ -171,7 +241,7 @@ function renderHosts(){ const grid=document.getElementById('hostsGrid'); if(!gri
 function openHost(id){ currentHost=allHosts.find(h=>h.id===id); if(!currentHost) return; document.getElementById('chatName').innerText=currentHost.name; document.getElementById('chatMessages').innerHTML=`<div style="background:#ff2e7a;padding:8px 12px;border-radius:12px;margin-bottom:8px;display:inline-block;font-size:13px">Hi ${currentUser.name}! 💖 Want to video chat?</div><br><button onclick="startCallFromChat()" class="btn btn-white" style="margin-top:4px">📹 Start Video Call</button>`; document.getElementById('chatModal').classList.add('open'); }
 function startCallFromChat(){ closeModal('chatModal'); startCall(currentHost); }
 function openChatFromCall(){ if(currentHost) document.getElementById('chatName').innerText=currentHost.name; document.getElementById('chatModal').classList.add('open'); }
-async function becomeHost(){ if(!currentUser){ alert("Please login first"); showScreen('login'); return; } if(!supabaseClient){ alert("Connecting..."); return; } let ok=confirm("Become a Host? You must be 18+."); if(!ok) return; await supabaseClient.from('profiles').update({is_host:true,is_online:true}).eq('id',currentUser.id); currentUser.is_host=true; alert("Congrats! You are now a Host! 🎉"); await loadHosts(); }
+async function becomeHost(){ if(!currentUser){ alert("Please login first"); showScreen('login'); return; } let ok=confirm("Become a Host? You must be 18+."); if(!ok) return; await supabaseClient.from('profiles').update({is_host:true,is_online:true}).eq('id',currentUser.id); currentUser.is_host=true; alert("Congrats! You are now a Host! 🎉"); await loadHosts(); }
 async function startRandom(){ await loadHosts(); if(allHosts.length===0){ alert("No hosts online yet. Invite friends!"); return; } startCall(allHosts[Math.floor(Math.random()*allHosts.length)]); }
 async function startCall(host){ currentHost=host; document.getElementById('callWith').innerText=host.name; document.getElementById('callWith2').innerText=host.name; showScreen('call'); try{ localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); document.getElementById('localVideo').srcObject=localStream; }catch(e){ alert("Allow camera & mic"); } callSeconds=0; clearInterval(callInterval); callInterval=setInterval(async()=>{ callSeconds++; let m=String(Math.floor(callSeconds/60)).padStart(2,'0'); let s=String(callSeconds%60).padStart(2,'0'); document.getElementById('callTimer').innerText=m+":"+s; if(callSeconds%60===0){ if(currentUser.coins<10){ alert("Out of coins! Top up."); endCall(); return; } await updateCoins(currentUser.coins-10); } },1000); }
 function toggleMute(){ isMuted=!isMuted; if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted); document.getElementById('muteBtn').innerText=isMuted?'🔇':'🎤'; }
@@ -183,8 +253,15 @@ function openChats(){ if(!currentUser) return; if(allHosts.length===0){ alert("N
 async function sendGift(a){ if(currentUser.coins<a){ alert("Not enough coins!"); showScreen('wallet'); return; } await updateCoins(currentUser.coins-a); alert(`You sent ${a} coins gift to ${currentHost?.name} 🎁`); }
 async function buyCoins(c,p){ let ok=confirm(`Buy ${c} coins for ₦${p}?`); if(!ok) return; await updateCoins(currentUser.coins+c); alert(`Success! +${c} coins 🎉`); }
 async function luckyDraw(){ let win=[10,20,50,100][Math.floor(Math.random()*4)]; await updateCoins(currentUser.coins+win); document.getElementById('luckyMsg').innerText=`You won +${win} coins! 🎉`; }
-function logout(){ localStorage.removeItem('frigurl_user'); currentUser=null; loginStep=0; showScreen('login'); }
-window.addEventListener('load', async()=>{ let saved=localStorage.getItem('frigurl_user'); if(saved){ try{ currentUser=JSON.parse(saved); updateMeUI(); await loadHosts(); showScreen('home'); }catch(e){ showScreen('splash'); } } else { showScreen('splash'); } });
+function logout(){ localStorage.removeItem('frigurl_user'); currentUser=null; if(supabaseClient) supabaseClient.auth.signOut(); showScreen('login'); }
+window.addEventListener('load', async()=>{
+  // If Google just returned, Supabase go auto login
+  if(supabaseClient){
+    const {data:{session}} = await supabaseClient.auth.getSession();
+    if(session && session.user){ await syncProfileFromAuth(session.user, session.user.user_metadata?.full_name || session.user.email.split('@')[0]); showScreen('home'); return; }
+  }
+  let saved=localStorage.getItem('frigurl_user'); if(saved){ try{ currentUser=JSON.parse(saved); updateMeUI(); await loadHosts(); showScreen('home'); }catch(e){ showScreen('splash'); } } else { showScreen('splash'); }
+});
 </script>
 </body>
 </html>
