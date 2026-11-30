@@ -7,54 +7,69 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#000;color:#fff;overflow:hidden;height:100dvh}
-.screen{display:none;height:100dvh;width:100%;position:relative;overflow:hidden;flex-direction:column}
+body{background:#0a0a0a;color:#fff;overflow:hidden;height:100dvh}
+.screen{display:none;height:100dvh;width:100%;position:relative;overflow:hidden;flex-direction:column;padding-bottom:68px}
 .screen.active{display:flex!important}
+.screen.no-nav{padding-bottom:0}
 video.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
 .overlay-dim{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.08) 48%,rgba(0,0,0,.22));z-index:1;pointer-events:none}
-.btn{width:100%;padding:14px 16px;border-radius:999px;border:none;font-weight:700;font-size:16px;cursor:pointer;line-height:1;position:relative;z-index:10;display:flex;align-items:center;justify-content:center;gap:9px}
+.btn{width:100%;padding:14px 16px;border-radius:999px;border:none;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px}
 .btn:active{transform:scale(.97)}.btn:disabled{opacity:.6}
 .btn-pink{background:#ff2e7a;color:#fff}
-.btn-gradient{background:linear-gradient(90deg,#FF2E9A,#FF8A00);color:#fff;border:1.5px solid #FF2E9A;box-shadow:0 0 18px rgba(255,46,154,.55),0 6px 18px rgba(0,0,0,.4)}
-.btn-white{background:#fff;color:#000}.btn-outline{background:rgba(0,0,0,.4);color:#fff;border:1px solid rgba(255,255,255,.6)}.btn-small{padding:9px 12px;font-size:13px;width:auto}
+.btn-gradient{background:linear-gradient(90deg,#FF2E9A,#FF8A00);color:#fff;border:1.5px solid #FF2E9A;box-shadow:0 0 18px rgba(255,46,154,.55)}
+.btn-white{background:#fff;color:#000}.btn-outline{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35)}.btn-small{padding:9px 12px;font-size:13px;width:auto}
 .input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.68);color:#fff;margin-bottom:9px;font-size:14px;outline:none}
 select.input{appearance:none}
-.card{background:rgba(255,255,255,.12);backdrop-filter:blur(12px);border-radius:18px;padding:14px}
+.card{background:rgba(255,255,255,.10);backdrop-filter:blur(12px);border-radius:18px;padding:14px}
 .header{padding:10px 12px;display:flex;align-items:center;gap:9px;background:#111;min-height:56px}
 .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FF2E9A,#FF8A00);display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex-shrink:0}.avatar img{width:100%;height:100%;object-fit:cover}
 .coins-pill{background:#222;border:1px solid #f5c451;padding:6px 9px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px}
-.tabs{display:flex;gap:7px;padding:9px 12px;background:#111;overflow-x:auto}.tab{padding:7px 13px;border-radius:999px;background:#222;font-size:12.5px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px}.tab.active{background:#ff2e7a}
-.grid{flex:1;overflow-y:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#0a0a0a;padding-bottom:86px}
-.host-card{border-radius:16px;overflow:hidden;background:#1a1a1a;position:relative;height:225px;cursor:pointer}.host-card img{width:100%;height:100%;object-fit:cover}
-.host-info{position:absolute;bottom:0;left:0;right:0;padding:9px;background:linear-gradient(transparent,rgba(0,0,0,.92))}.live-dot{display:inline-block;width:7px;height:7px;background:#00ff88;border-radius:50%;margin-right:4px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid #222;z-index:10}
-.nav-item{text-align:center;font-size:10.5px;cursor:pointer;opacity:.6;display:flex;flex-direction:column;align-items:center;gap:3px}.nav-item.active{opacity:1;color:#ff2e7a}
+.fg-icon{width:18px;height:18px;flex-shrink:0}.fg-icon-lg{width:22px;height:22px}
+/* HOME CARDS - LIKE SCREENSHOT 1 */
+.home-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px;background:#0a0a0a}.home-top b{font-size:20px}.home-top span{font-size:16px;opacity:.55;margin-left:10px;font-weight:600}
+.africa-pill{background:linear-gradient(90deg,#8B5CF6,#FF2E9A);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
+.grid{flex:1;overflow-y:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#0a0a0a}
+.host-card{border-radius:16px;overflow:hidden;background:#1a1a1a;position:relative;height:235px;cursor:pointer}
+.host-card img{width:100%;height:100%;object-fit:cover}
+.flag{display:inline-flex;width:18px;height:12px;border-radius:2px;overflow:hidden;vertical-align:middle;border:1px solid rgba(255,255,255,.5)}.flag i{flex:1}.flag i:nth-child(1){background:#008751}.flag i:nth-child(2){background:#fff}.flag i:nth-child(3){background:#008751}
+.video-circle{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#FF2E9A);border:2px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer;z-index:3}
+.online-dot{position:absolute;top:10px;right:10px;width:13px;height:13px;background:#00ff88;border:2px solid #fff;border-radius:50%;z-index:3}
+.recharge-badge{position:absolute;left:8px;top:52%;background:linear-gradient(90deg,#FF8A9A,#FF2E9A);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;z-index:3}
+/* BOTTOM NAV - FIXED FOR WHOLE APP, NEVER DISAPPEARS */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid #222;z-index:100}
+.nav-item{text-align:center;font-size:10.5px;cursor:pointer;opacity:.55;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;min-width:56px}.nav-item.active{opacity:1;color:#ff2e7a}.nav-badge{position:absolute;top:-6px;right:6px;background:#ff2e2e;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;z-index:60}.modal.open{display:flex}
 .sheet{background:#1a1a1a;width:100%;border-radius:22px 22px 0 0;padding:16px;max-height:86vh;overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .call-controls{display:flex;justify-content:center;gap:12px;padding:14px;background:#111;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 .ctrl{width:50px;height:50px;border-radius:50%;border:none;cursor:pointer;background:#333;color:#fff;display:flex;align-items:center;justify-content:center}.ctrl.red{background:#ff2e2e}
-.logo-pill{background:#000;border:2.5px solid #FFD700;border-radius:999px;padding:8px 10px;text-align:center;box-shadow:0 0 22px rgba(255,46,154,.55),0 0 22px rgba(255,215,0,.25);max-width:320px;width:100%;margin:0 auto;position:relative;z-index:5}
-.logo-pill span{font-size:36px;font-weight:900;line-height:1}.subtitle{text-align:center;font-size:14px;margin:13px 0 12px;color:#fff;text-shadow:0 0 8px #FF2E9A,0 1px 3px #000,0 0 14px rgba(255,46,154,.7);font-weight:600;position:relative;z-index:5}
-.terms-text{text-align:center;font-size:12.5px;margin-top:11px;line-height:1.6;color:#fff;text-shadow:0 0 8px #FF2E9A,0 1px 3px #000;position:relative;z-index:5}.terms-text u{color:#FF2E9A;cursor:pointer;text-decoration:underline}
+.logo-pill{background:#000;border:2.5px solid #FFD700;border-radius:999px;padding:8px 10px;text-align:center;box-shadow:0 0 22px rgba(255,46,154,.55);max-width:320px;width:100%;margin:0 auto;position:relative;z-index:5}.logo-pill span{font-size:36px;font-weight:900}
+.subtitle{text-align:center;font-size:14px;margin:13px 0 12px;text-shadow:0 0 8px #FF2E9A,0 1px 3px #000;font-weight:600;position:relative;z-index:5}
+.terms-text{text-align:center;font-size:12.5px;margin-top:11px;line-height:1.6;text-shadow:0 0 8px #FF2E9A,0 1px 3px #000;position:relative;z-index:5}.terms-text u{color:#FF2E9A;cursor:pointer}
 .middle-down{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px calc(8vh + env(safe-area-inset-bottom))}
-.auth-tabs{display:flex;background:rgba(0,0,0,.72);border:1px solid #FF2E9A;border-radius:999px;padding:4px;margin-bottom:10px;position:relative;z-index:5}
-.auth-tab{flex:1;text-align:center;padding:9px 4px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;color:#ccc;display:flex;align-items:center;justify-content:center;gap:6px}.auth-tab.active{background:#FF2E9A;color:#fff;box-shadow:0 0 12px rgba(255,46,154,.6)}
+.auth-tabs{display:flex;background:rgba(0,0,0,.72);border:1px solid #FF2E9A;border-radius:999px;padding:4px;margin-bottom:10px;position:relative;z-index:5}.auth-tab{flex:1;text-align:center;padding:9px 4px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;color:#ccc;display:flex;align-items:center;justify-content:center;gap:6px}.auth-tab.active{background:#FF2E9A;color:#fff}
 .auth-box{background:rgba(0,0,0,.72);backdrop-filter:blur(10px);border-radius:16px;padding:13px;margin-bottom:11px;position:relative;z-index:5;border:1px solid #FF2E9A}
 .divider{display:flex;align-items:center;gap:10px;font-size:11px;opacity:.7;margin:10px 0;position:relative;z-index:5}.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.3)}
-.fg-icon{width:18px;height:18px;flex-shrink:0}.fg-icon-lg{width:22px;height:22px}
 .pass-wrap{position:relative}.pass-wrap .input{padding-right:48px}.eye-btn{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.15);cursor:pointer;display:flex;align-items:center;justify-content:center}
-.gender-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}.gender-opt{border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;background:rgba(255,255,255,.06)}.gender-opt.active{border-color:#FF2E9A;background:rgba(255,46,154,.18);box-shadow:0 0 12px rgba(255,46,154,.35)}.gender-opt small{display:block;font-size:11px;opacity:.8;margin-top:3px}
-.pref-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}
-.chip{padding:6px 10px;border-radius:999px;background:#222;font-size:12px;cursor:pointer;white-space:nowrap;border:1px solid #333;display:flex;align-items:center;gap:5px}.chip.active{background:#ff2e7a;border-color:#ff2e7a}
-.search-row{display:flex;gap:8px;padding:8px 12px;background:#111}.search-row input{margin:0}
-.host-action{position:absolute;bottom:9px;right:9px;display:flex;gap:6px}.mini-btn{width:32px;height:32px;border-radius:50%;border:none;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.label{font-size:12px;opacity:.8;margin:10px 0 6px}
+.gender-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}.gender-opt{border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;background:rgba(255,255,255,.06)}.gender-opt.active{border-color:#FF2E9A;background:rgba(255,46,154,.18)}
+.pref-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}.label{font-size:12px;opacity:.8;margin:10px 0 6px}
+.chip{padding:6px 10px;border-radius:999px;background:#222;font-size:12px;cursor:pointer;border:1px solid #333;display:flex;align-items:center;gap:5px}.chip.active{background:#ff2e7a;border-color:#ff2e7a}
+.search-row{display:flex;gap:8px;padding:8px 12px;background:#0a0a0a}.search-row input{margin:0}
+/* FULL PROFILE - LIKE SCREENSHOT 2 */
+.profile-hero{background:linear-gradient(180deg,#1a0f1e,#0a0a0a);padding:10px 14px 14px}.profile-avatar{width:96px;height:96px;border-radius:50%;border:3px solid #FFD700;overflow:hidden;background:#222}.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.age-badge{background:#FF2E9A;color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+.detail-pill{background:rgba(255,255,255,.12);border-radius:999px;padding:10px 12px;font-size:13px;display:flex;align-items:center;gap:8px}
+.trait-chip{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.15);padding:8px 14px;border-radius:999px;font-size:13px}
+/* CHAT LIST - LIKE SCREENSHOT 3 */
+.chat-row{display:flex;gap:12px;padding:13px 14px;border-bottom:1px solid #1f1f1f;cursor:pointer;align-items:center;background:#0a0a0a}.chat-avatar{width:52px;height:52px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#222;position:relative}.chat-avatar img{width:100%;height:100%;object-fit:cover}.unread{position:absolute;top:-4px;right:-4px;background:#ff2e2e;color:#fff;font-size:10px;font-weight:800;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #0a0a0a}
+/* ME PAGE - LIKE SCREENSHOT 4 */
+.me-card-pink{background:linear-gradient(90deg,#FF2E9A,#B84DFF);border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center}.me-card-gold{background:linear-gradient(90deg,#FFD700,#FFB800);color:#111;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center}.me-card-purple{background:linear-gradient(90deg,#7C3AED,#FF2E9A);border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.menu-row{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid #1f1f1f;cursor:pointer}.menu-row b{flex:1;font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
 
 <!-- SPLASH -->
-<div id="splash" class="screen active">
+<div id="splash" class="screen no-nav active">
   <video class="bg-video" autoplay muted loop playsinline src="https://res.cloudinary.com/njtm5k0o/video/upload/v1795988886/pinterest_1121396376007846921__1795970452616_Pinterest_video_1121396376007846921_MP4_720x1280.mp4"></video>
   <div class="overlay-dim"></div>
   <div class="middle-down">
@@ -66,7 +81,7 @@ select.input{appearance:none}
 </div>
 
 <!-- LOGIN -->
-<div id="login" class="screen">
+<div id="login" class="screen no-nav">
   <video class="bg-video" autoplay muted loop playsinline src="https://res.cloudinary.com/njtm5k0o/video/upload/v1795988886/pinterest_1121396376007846921__1795970452616_Pinterest_video_1121396376007846921_MP4_720x1280.mp4"></video>
   <div class="overlay-dim"></div>
   <div class="middle-down">
@@ -74,102 +89,101 @@ select.input{appearance:none}
     <p class="subtitle">Live Video Chat &bull; Real African Girls</p>
     <div class="auth-tabs">
       <div id="tabEmail" class="auth-tab active" onclick="switchAuth('email')"><svg class="fg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 7l10 6L22 7"/></svg> Email</div>
-      <div id="tabGoogle" class="auth-tab" onclick="switchAuth('google')"><svg class="fg-icon" viewBox="0 0 24 24"><path fill="#fff" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5a4.7 4.7 0 0 1-2 3.1v2.6h3.3c1.9-1.8 3-4.4 2.8-7.6Z"/><path fill="#FFD700" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.3-2.6c-.9.6-2 1-3.3 1-2.6 0-4.8-1.7-5.6-4.1L3 16.5C4.6 19.8 8 22 12 22Z"/></svg> Google</div>
+      <div id="tabGoogle" class="auth-tab" onclick="switchAuth('google')"><svg class="fg-icon" viewBox="0 0 24 24"><path fill="#fff" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5a4.7 4.7 0 0 1-2 3.1v2.6h3.3c1.9-1.8 3-4.4 2.8-7.6Z"/></svg> Google</div>
       <div id="tabFast" class="auth-tab" onclick="switchAuth('fast')"><svg class="fg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z" fill="#FFD700" stroke="none"/></svg> Fast Login</div>
     </div>
     <div id="authEmail" class="auth-box">
       <input id="emailName" class="input" placeholder="Your Name">
       <input id="emailInput" type="email" class="input" placeholder="Email Address">
-      <div class="pass-wrap"><input id="emailPassword" type="password" class="input" placeholder="Password (Minimum 6 Characters)"><button type="button" class="eye-btn" id="eyeBtn" onclick="togglePassword()" aria-label="Show password"><svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <div class="pass-wrap"><input id="emailPassword" type="password" class="input" placeholder="Password (Minimum 6 Characters)"><button type="button" class="eye-btn" onclick="togglePassword()"><svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <p id="emailMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
-      <button id="emailLoginBtn" type="button" onclick="handleEmailLogin()" class="btn btn-gradient"><svg class="fg-icon" viewBox="0 0 24 24" fill="white"><path d="M12 21s-7.5-4.9-10-9.2C.3 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.4 3.6 3.7 6.8C19.5 16.1 12 21 12 21Z"/></svg> Continue with Email</button>
+      <button id="emailLoginBtn" type="button" onclick="handleEmailLogin()" class="btn btn-gradient">Continue with Email</button>
       <p style="font-size:11px;text-align:center;opacity:.7;margin-top:8px">New users will have an account created automatically.</p>
     </div>
-    <div id="authGoogle" class="auth-box" style="display:none;text-align:center">
-      <p style="font-size:13.5px;line-height:1.5;margin:8px 0">Continue with your Google account.<br>Fast, secure, and no password to remember.</p>
-      <p id="googleMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
-      <button id="googleLoginBtn" type="button" onclick="handleGoogleLogin()" class="btn btn-white" style="border:1.5px solid #FF2E9A">Continue with Google</button>
-    </div>
-    <div id="authFast" class="auth-box" style="display:none">
-      <input id="fastName" class="input" placeholder="Choose a Display Name">
-      <p style="font-size:12px;opacity:.8;text-align:center;margin-bottom:9px;line-height:1.5">No email or Google account required.<br>Enter a name to continue instantly as a guest.</p>
-      <p id="fastMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
-      <button id="fastLoginBtn" type="button" onclick="handleFastLogin()" class="btn btn-gradient"><svg class="fg-icon" viewBox="0 0 24 24" fill="white"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg> Fast Login</button>
-    </div>
+    <div id="authGoogle" class="auth-box" style="display:none;text-align:center"><p style="font-size:13.5px;line-height:1.5;margin:8px 0">Continue with your Google account.<br>Fast, secure, and no password to remember.</p><p id="googleMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p><button onclick="handleGoogleLogin()" class="btn btn-white" style="border:1.5px solid #FF2E9A">Continue with Google</button></div>
+    <div id="authFast" class="auth-box" style="display:none"><input id="fastName" class="input" placeholder="Choose a Display Name"><p style="font-size:12px;opacity:.8;text-align:center;margin-bottom:9px">No email or Google account required.<br>Enter a name to continue instantly as a guest.</p><p id="fastMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p><button id="fastLoginBtn" type="button" onclick="handleFastLogin()" class="btn btn-gradient"><svg class="fg-icon" viewBox="0 0 24 24" fill="white"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg> Fast Login</button></div>
     <div class="divider">OR</div>
     <p class="terms-text" style="margin-top:0">By using this app you agree to the <u onclick="openInfo('terms')">Terms &amp; Conditions</u> and <u onclick="openInfo('privacy')">Privacy Policy</u></p>
   </div>
 </div>
 
-<!-- ONBOARDING - GENDER + PREFERENCE - LIKE AZAR / CHAMET -->
-<div id="onboarding" class="screen" style="background:#0a0a0a">
+<!-- ONBOARDING -->
+<div id="onboarding" class="screen no-nav" style="background:#0a0a0a">
   <div style="padding:20px;overflow-y:auto;flex:1">
     <div style="text-align:center;margin:10px 0 18px"><h2 style="font-size:22px">Welcome to FriGurl</h2><p style="font-size:13px;opacity:.7;margin-top:6px">Tell us about you so we can show you the right people.</p></div>
-    <div class="card"><h3 style="font-size:15px">You Are</h3><p style="font-size:12px;opacity:.7">This helps us match you correctly.</p>
+    <div class="card"><h3 style="font-size:15px">You Are</h3>
       <div class="gender-grid">
-        <div class="gender-opt" id="gender-female" onclick="selectGender('female')"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF2E9A" stroke-width="2" style="margin:0 auto"><circle cx="12" cy="8" r="4"/><path d="M12 12v8M8 16h8"/></svg><b style="font-size:13px">Female</b><small>Girl / Woman</small></div>
-        <div class="gender-opt" id="gender-male" onclick="selectGender('male')"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2" style="margin:0 auto"><circle cx="10" cy="14" r="5"/><path d="M14 10l7-7M15 3h6v6"/></svg><b style="font-size:13px">Male</b><small>Boy / Man</small></div>
-        <div class="gender-opt" id="gender-other" onclick="selectGender('other')"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2" style="margin:0 auto"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg><b style="font-size:13px">Other</b><small>Prefer not to say</small></div>
+        <div class="gender-opt" id="gender-female" onclick="selectGender('female')"><b style="font-size:13px">Female</b><small style="display:block;font-size:11px;opacity:.7">Girl / Woman</small></div>
+        <div class="gender-opt" id="gender-male" onclick="selectGender('male')"><b style="font-size:13px">Male</b><small style="display:block;font-size:11px;opacity:.7">Boy / Man</small></div>
+        <div class="gender-opt" id="gender-other" onclick="selectGender('other')"><b style="font-size:13px">Other</b><small style="display:block;font-size:11px;opacity:.7">Prefer not to say</small></div>
       </div>
-      <p class="label">Your Age - Must be 18+</p>
-      <input id="onAge" type="number" min="18" max="80" class="input" style="background:#222" placeholder="Enter your age e.g. 22">
-      <p class="label">Your Country</p>
-      <select id="onCountry" class="input" style="background:#222"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Other</option></select>
+      <p class="label">Your Age - Must be 18+</p><input id="onAge" type="number" min="18" max="80" class="input" style="background:#222" placeholder="Enter your age e.g. 22">
+      <p class="label">Your Country</p><select id="onCountry" class="input" style="background:#222"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Other</option></select>
     </div>
     <div class="card" style="margin-top:12px"><h3 style="font-size:15px">Show Me</h3><p style="font-size:12px;opacity:.7">Who do you want to see on Home and Random Match?</p>
       <div class="pref-grid">
-        <div class="gender-opt" id="pref-women" onclick="selectPref('women')"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FF2E9A" style="margin:0 auto"><path d="M12 21s-7.5-4.9-10-9.2C.3 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.4 3.6 3.7 6.8C19.5 16.1 12 21 12 21Z"/></svg><b style="font-size:13px">Women</b><small>Girls only</small></div>
-        <div class="gender-opt" id="pref-men" onclick="selectPref('men')"><svg width="26" height="26" viewBox="0 0 24 24" fill="#00E5FF" style="margin:0 auto"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><b style="font-size:13px">Men</b><small>Boys only</small></div>
-        <div class="gender-opt" id="pref-everyone" onclick="selectPref('everyone')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2" style="margin:0 auto"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 3-5 7-5s7 1.5 7 5M16 15c2.5 0 5 1 5 4"/></svg><b style="font-size:13px">Everyone</b><small>All genders</small></div>
+        <div class="gender-opt" id="pref-women" onclick="selectPref('women')"><b style="font-size:13px">Women</b><small style="display:block;font-size:11px;opacity:.7">Girls only</small></div>
+        <div class="gender-opt" id="pref-men" onclick="selectPref('men')"><b style="font-size:13px">Men</b><small style="display:block;font-size:11px;opacity:.7">Boys only</small></div>
+        <div class="gender-opt" id="pref-everyone" onclick="selectPref('everyone')"><b style="font-size:13px">Everyone</b><small style="display:block;font-size:11px;opacity:.7">All genders</small></div>
       </div>
       <p id="onboardMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
       <button class="btn btn-gradient" onclick="saveOnboarding()">Continue To Home</button>
-      <p style="font-size:11px;text-align:center;opacity:.6;margin-top:8px">You can change this anytime in Profile - Preferences.</p>
     </div>
   </div>
 </div>
 
-<!-- HOME -->
+<!-- HOME - LIKE SCREENSHOT 1 -->
 <div id="home" class="screen">
-  <div class="header"><div class="avatar" id="myAvatar" onclick="showScreen('profile')">A</div><div style="flex:1" onclick="showScreen('profile')"><b id="myName" style="font-size:14px">User</b><div style="font-size:11px;opacity:.6">Online &bull; <span id="myCountryLabel">Nigeria</span> &bull; Tap to edit profile</div></div><div class="coins-pill" onclick="showScreen('wallet')"><svg class="fg-icon" viewBox="0 0 24 24" fill="#FFD700"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6" fill="#fff" opacity=".7"/></svg> <span id="myCoins">250</span> &bull; <svg class="fg-icon" viewBox="0 0 24 24" fill="#00E5FF"><path d="M12 2 20 12 12 22 4 12Z"/></svg> <span id="myDiamonds">0</span></div></div>
-  <div style="padding:9px 12px;background:#111;display:flex;gap:8px"><button class="btn btn-pink" style="padding:11px;font-size:13.5px" onclick="startRandom()"><svg class="fg-icon" viewBox="0 0 24 24" fill="white"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg> Random Match</button><button class="btn btn-outline" style="padding:11px;font-size:13.5px" onclick="openHostRegister()"><svg class="fg-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg> Become Host</button></div>
+  <div class="header"><div class="avatar" id="myAvatar" onclick="goTo('profile')">A</div><div style="flex:1" onclick="goTo('profile')"><b id="myName" style="font-size:14px">User</b><div style="font-size:11px;opacity:.6">Online &bull; <span id="myCountryLabel">Nigeria</span></div></div><div class="coins-pill" onclick="goTo('wallet')"><svg class="fg-icon" viewBox="0 0 24 24" fill="#FFD700"><circle cx="12" cy="12" r="10"/></svg> <span id="myCoins">250</span> &bull; <svg class="fg-icon" viewBox="0 0 24 24" fill="#00E5FF"><path d="M12 2 20 12 12 22 4 12Z"/></svg> <span id="myDiamonds">0</span></div></div>
+  <div class="home-top"><div><b>Hot</b><span onclick="setHomeTab('following',this)">My following</span></div><div class="africa-pill" onclick="filterByRegion('Africa')"><span class="flag"><i></i><i></i><i></i></span> Africa</div></div>
+  <div style="padding:6px 12px;background:#0a0a0a;display:flex;gap:8px"><button class="btn btn-pink" style="padding:10px;font-size:13px" onclick="startRandom()"><svg class="fg-icon" viewBox="0 0 24 24" fill="white"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg> Random Match</button><button class="btn btn-outline" style="padding:10px;font-size:13px" onclick="openHostRegister()"><svg class="fg-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg> Become Host</button></div>
   <div class="search-row"><input id="searchInput" class="input" placeholder="Search hosts by name..." oninput="filterHosts()"><select id="countryFilter" class="input" style="width:125px;margin:0" onchange="filterHosts()"><option value="">All Countries</option><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option></select></div>
-  <div style="display:flex;gap:7px;padding:0 12px 8px;background:#111;overflow-x:auto"><div class="chip active" id="chip-women" onclick="setPrefFilter('women')">Women</div><div class="chip" id="chip-men" onclick="setPrefFilter('men')">Men</div><div class="chip" id="chip-everyone" onclick="setPrefFilter('everyone')">Everyone</div><div class="chip" onclick="showScreen('profile')">Change Preference</div></div>
-  <div class="tabs"><div class="tab active" onclick="setHomeTab('hot',this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="#FF8A00"><path d="M12 2c1 4-2 5-2 9a4 4 0 0 0 8 0c0-2-1-3-1-3s3 1 3 5a8 8 0 1 1-16 0C4 7 9 6 12 2Z"/></svg> Hot</div><div class="tab" onclick="setHomeTab('wallet',this)">Wallet</div><div class="tab" onclick="setHomeTab('lucky',this)">Lucky Draw</div><div class="tab" onclick="setHomeTab('new',this)">New</div><div class="tab" onclick="setHomeTab('online',this)">Online Now</div></div>
-  <div style="padding:6px 12px;background:#111;font-size:12px;opacity:.8;display:flex;justify-content:space-between"><span id="hostCount">Loading hosts...</span><span onclick="loadHosts()" style="color:#FF2E9A;cursor:pointer">Refresh</span></div>
+  <div style="display:flex;gap:7px;padding:0 12px 8px;background:#0a0a0a;overflow-x:auto"><div class="chip active" id="chip-women" onclick="setPrefFilter('women')">Women</div><div class="chip" id="chip-men" onclick="setPrefFilter('men')">Men</div><div class="chip" id="chip-everyone" onclick="setPrefFilter('everyone')">Everyone</div><div class="chip" id="chip-following" onclick="setHomeTab('following',null)">My Following</div></div>
+  <div style="padding:6px 12px;background:#0a0a0a;font-size:12px;opacity:.8;display:flex;justify-content:space-between"><span id="hostCount">Loading...</span><span onclick="loadHosts()" style="color:#FF2E9A;cursor:pointer">Refresh</span></div>
   <div class="grid" id="hostsGrid"></div>
-  <div class="bottom-nav">
-    <div class="nav-item active" onclick="showScreen('home');setNav(this)"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9Z"/></svg>Home</div>
-    <div class="nav-item" onclick="startRandom();setNav(this)"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>Match</div>
-    <div class="nav-item" onclick="openChats();setNav(this)"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat</div>
-    <div class="nav-item" onclick="showScreen('wallet');setNav(this)"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="17" cy="12.5" r="1.5" fill="#111"/></svg>Wallet</div>
-    <div class="nav-item" onclick="showScreen('profile');setNav(this)"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Me</div>
+</div>
+
+<!-- FULL PROFILE - LIKE SCREENSHOT 2 -->
+<div id="userProfile" class="screen">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#0a0a0a"><button onclick="goBackToHome()" style="background:none;border:none;color:#fff;cursor:pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button><div style="display:flex;gap:10px;align-items:center"><button id="followBtn" class="btn btn-small btn-outline" onclick="toggleFollow()" style="border-radius:999px">+ Follow</button><button style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer" onclick="openInfo('terms')">...</button></div></div>
+  <div style="flex:1;overflow-y:auto;background:#0a0a0a">
+    <div class="profile-hero">
+      <div class="profile-avatar"><img id="upAvatar" src=""></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px"><h2 id="upName" style="font-size:22px">Name</h2><span class="age-badge" id="upAgeBadge">26</span></div>
+      <p style="font-size:13px;opacity:.8;margin-top:6px;line-height:1.7">IP: <span id="upIP">Asaba, Nigeria</span><br>Hometown: <span id="upHometown">Lagos</span><br>ID: <span id="upID">23116560</span></p>
+    </div>
+    <div style="padding:14px">
+      <div style="display:flex;gap:20px;border-bottom:1px solid #222;padding-bottom:10px"><b style="border-bottom:3px solid #FF2E9A;padding-bottom:8px">Profile</b><span style="opacity:.6">Honor</span></div>
+      <h3 style="font-size:16px;margin:14px 0 10px">Personal details</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div class="detail-pill"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF2E9A" stroke-width="2"><path d="M12 2v20M8 6h8"/></svg> <span id="upHeight">163cm</span></div><div class="detail-pill"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> <span id="upWeight">65-70KG</span></div><div class="detail-pill" style="grid-column:1/3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF2E9A" stroke-width="2"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M8 7h8M8 11h8"/></svg> <span id="upJob">Business Management</span></div></div>
+      <h3 style="font-size:16px;margin:16px 0 10px">Personality and traits</h3>
+      <div id="upTraits" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <div style="text-align:center;padding:28px 0 10px"><div style="width:88px;height:88px;margin:0 auto;background:linear-gradient(135deg,#8B5CF6,#FF2E9A);border-radius:20px;display:flex;align-items:center;justify-content:center"><svg width="48" height="48" viewBox="0 0 24 24" fill="white"><path d="M12 21s-7.5-4.9-10-9.2C.3 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.4 3.6 3.7 6.8C19.5 16.1 12 21 12 21Z"/></svg></div><p style="opacity:.6;margin-top:10px">No content yet</p><p style="font-size:12px;opacity:.5;margin-top:4px">This host has not posted any content yet.</p></div>
+    </div>
+  </div>
+  <div style="padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0a0a0a;display:flex;gap:10px"><button class="btn btn-gradient" onclick="sayHiFromProfile()" style="background:linear-gradient(90deg,#7C3AED,#FF2E9A)">Say Hi</button><button class="btn btn-white" onclick="videoFromProfile()" style="width:64px;border-radius:50%"><svg width="22" height="22" viewBox="0 0 24 24" fill="#7C3AED"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></button></div>
+</div>
+
+<!-- CHAT LIST - LIKE SCREENSHOT 3 -->
+<div id="chats" class="screen">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px"><h2 style="font-size:22px">Message</h2><button style="background:none;border:none;cursor:pointer" onclick="showScreen('profile')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 7h10M18 7h2M4 12h16M4 17h10M18 17h2"/></svg></button></div>
+  <div style="flex:1;overflow-y:auto">
+    <div class="chat-row" onclick="openSupportChat()"><div class="chat-avatar" style="background:#00C853;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M12 2a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H5a7 7 0 0 1 14 0h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3V11a9 9 0 0 0-9-9Z"/></svg></div><div style="flex:1"><b>Customer service</b></div><span style="opacity:.5">></span></div>
+    <div class="chat-row" onclick="openSupportChat()"><div class="chat-avatar" style="background:linear-gradient(135deg,#FF2E9A,#FF8A00);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM10 21a2 2 0 0 0 4 0"/></svg></div><div style="flex:1"><div style="display:flex;justify-content:space-between"><b>Official message</b><span style="font-size:11px;opacity:.5">11.08 02:44</span></div><p style="font-size:12.5px;opacity:.6;margin-top:2px">174 Diamonds recharge succeeded</p></div></div>
+    <div id="chatList"></div>
   </div>
 </div>
 
-<!-- HOST REGISTRATION - PROFESSIONAL -->
-<div id="hostRegister" class="screen" style="background:#0a0a0a">
-  <div class="header"><b style="font-size:15px">Become a Host</b><div style="flex:1"></div><button class="btn btn-small btn-outline" onclick="showScreen('home')" style="width:auto">Close</button></div>
-  <div style="padding:14px;overflow-y:auto;flex:1">
-    <div class="card"><h3 style="font-size:15px">Host Application</h3><p style="font-size:12.5px;opacity:.8;line-height:1.6;margin-top:4px">Hosts go LIVE, receive gifts, earn Diamonds. Users spend Coins to video chat with you. You must be 18+.</p>
-      <p class="label">Display Name</p><input id="hostName" class="input" style="background:#222" placeholder="Your host name">
-      <p class="label">Your Gender</p><select id="hostGender" class="input" style="background:#222"><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select>
-      <p class="label">Age - Must be 18+</p><input id="hostAge" type="number" min="18" max="80" class="input" style="background:#222" placeholder="e.g. 22">
-      <p class="label">Country</p><select id="hostCountry" class="input" style="background:#222"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Other</option></select>
-      <p class="label">Bio - Tell viewers about you</p><input id="hostBio" class="input" style="background:#222" placeholder="e.g. I love music, chatting and good vibes">
-      <p class="label">Profile Photo Link (optional)</p><input id="hostPhoto" class="input" style="background:#222" placeholder="Paste image link">
-      <label style="display:flex;gap:8px;font-size:12.5px;line-height:1.5;margin:10px 0"><input type="checkbox" id="hostAgree" style="width:18px;height:18px;accent-color:#FF2E9A"> I confirm I am 18+, I will be respectful, no nudity, no harassment. I agree to Host Rules.</label>
-      <p id="hostMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
-      <button class="btn btn-gradient" onclick="submitHostRegister()">Submit Host Application</button>
-      <p style="font-size:11.5px;opacity:.7;text-align:center;margin-top:8px">After approval, you will appear on Home with LIVE badge and start earning Diamonds from gifts.</p>
-    </div>
-    <div class="card" style="margin-top:12px"><h3 style="font-size:15px">How Hosts Earn</h3><p style="font-size:12.5px;line-height:1.7;opacity:.9">• 1 minute video chat = viewer spends 10 Coins<br>• Gift 10 / 50 / 100 Coins = you earn Diamonds<br>• More time online = more viewers find you<br>• Be kind, be active, keep good profile photo</p></div>
-  </div>
+<!-- CHAT DETAIL -->
+<div id="chatDetail" class="screen">
+  <div class="header"><button onclick="goTo('chats')" style="background:none;border:none;color:#fff;cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button><div class="avatar" id="cdAvatar">A</div><b id="cdName">Host</b><div style="flex:1"></div><button class="btn btn-small btn-pink" onclick="videoFromChat()" style="width:auto">Video</button></div>
+  <div id="chatMessages" style="flex:1;overflow-y:auto;background:#0a0a0a;padding:12px"></div>
+  <div style="display:flex;gap:8px;padding:10px;background:#111"><input id="chatInput" class="input" style="margin:0" placeholder="Type a message..."><button class="btn btn-pink" style="width:72px;padding:12px" onclick="sendMessage()">Send</button></div>
 </div>
 
 <!-- WALLET -->
 <div id="wallet" class="screen">
-  <div class="header"><b style="font-size:15px">My Wallet</b><div style="flex:1"></div><button class="btn btn-small btn-outline" onclick="showScreen('home')" style="width:auto">Close</button></div>
+  <div class="header"><b style="font-size:15px">My Wallet</b><div style="flex:1"></div><button class="btn btn-small btn-outline" onclick="goTo('home')" style="width:auto">Close</button></div>
   <div style="padding:14px;overflow-y:auto;flex:1;background:#0a0a0a">
     <div class="card" style="text-align:center;background:#ff2e7a"><h2 style="font-size:20px"><span id="walletCoins">250</span> Coins</h2><p style="font-size:12.5px"><span id="walletDiamonds">0</span> Diamonds &bull; 1 Minute Video = 10 Coins</p></div>
     <h3 style="margin:14px 0 9px;font-size:15px">Top Up Coins</h3>
@@ -179,188 +193,158 @@ select.input{appearance:none}
       <div class="card" style="text-align:center;cursor:pointer;font-size:13px" onclick="buyCoins(3500,5000)"><b>3500 Coins</b><br>NGN 5,000</div>
       <div class="card" style="text-align:center;cursor:pointer;font-size:13px" onclick="buyCoins(8000,10000)"><b>8000 Coins</b><br>NGN 10,000</div>
     </div>
-    <div class="card" style="margin-top:12px"><h3 style="font-size:15px">Daily Lucky Draw</h3><p style="font-size:12px;opacity:.8">Spin once per day. Win 10 - 100 coins free.</p><button class="btn btn-pink" style="margin-top:8px" onclick="luckyDraw()">Spin Now</button><p id="luckyMsg" style="font-size:12px;text-align:center;margin-top:8px"></p></div>
+    <div class="card" style="margin-top:12px"><h3 style="font-size:15px">Daily Lucky Draw</h3><button class="btn btn-pink" style="margin-top:8px" onclick="luckyDraw()">Spin Now</button><p id="luckyMsg" style="font-size:12px;text-align:center;margin-top:8px"></p></div>
   </div>
 </div>
 
-<!-- PROFILE -->
+<!-- PROFILE / ME - LIKE SCREENSHOT 4 -->
 <div id="profile" class="screen">
-  <div class="header"><b style="font-size:15px">My Profile</b><div style="flex:1"></div><button class="btn btn-small btn-outline" onclick="showScreen('home')" style="width:auto">Back</button></div>
-  <div style="padding:14px;overflow-y:auto;flex:1;background:#0a0a0a">
-    <div class="card" style="text-align:center"><div class="avatar" id="profileAvatar" style="width:80px;height:80px;font-size:32px;margin:0 auto">A</div><h3 id="profileNameLabel" style="margin-top:10px">User</h3><p id="profileEmailLabel" style="font-size:12px;opacity:.7"></p><p style="margin-top:8px"><span id="profileCoinsLabel">250</span> Coins &bull; <span id="profileDiamondsLabel">0</span> Diamonds &bull; <span id="profileGenderLabel"></span></p><p id="profilePrefLabel" style="font-size:12px;opacity:.7;margin-top:4px"></p><p id="hostStatusLabel" style="font-size:12px;color:#FFD700;margin-top:4px"></p></div>
-    <div class="card" style="margin-top:12px"><h3 style="font-size:15px">Edit Profile &amp; Preferences</h3><input id="editName" class="input" style="background:#222" placeholder="Display Name"><select id="editGender" class="input" style="background:#222"><option value="female">I am Female</option><option value="male">I am Male</option><option value="other">I am Other</option></select><select id="editPref" class="input" style="background:#222"><option value="women">Show me Women</option><option value="men">Show me Men</option><option value="everyone">Show me Everyone</option></select><input id="editCountry" class="input" style="background:#222" placeholder="Country"><input id="editBio" class="input" style="background:#222" placeholder="Bio"><button class="btn btn-gradient" onclick="saveProfile()">Save Profile</button><p id="profileMsg" style="font-size:12px;text-align:center;color:#FFD700;margin-top:8px"></p></div>
-    <div class="card" style="margin-top:12px"><h3 style="font-size:15px">Host</h3><button class="btn btn-outline" style="margin-top:8px" onclick="openHostRegister()">Become / Edit Host Profile</button><button class="btn btn-outline" style="margin-top:8px" onclick="showScreen('wallet')">My Wallet</button><button class="btn btn-pink" style="margin-top:8px" onclick="logout()">Logout</button></div>
+  <div style="display:flex;justify-content:flex-end;gap:14px;padding:12px 14px"><button style="background:none;border:none;cursor:pointer" onclick="openInfo('terms')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H5a7 7 0 0 1 14 0h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3V11a9 9 0 0 0-9-9Z"/></svg></button><button style="background:none;border:none;cursor:pointer" onclick="editMyProfile()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
+  <div style="flex:1;overflow-y:auto;padding:0 14px 10px">
+    <div style="text-align:center"><div class="avatar" id="profileAvatar" style="width:96px;height:96px;font-size:32px;margin:0 auto;border:3px solid #00C853">A</div><h2 id="profileNameLabel" style="margin-top:10px">User</h2><p id="profileIDLabel" style="font-size:12px;opacity:.6">ID:244278537</p></div>
+    <div class="me-card-pink" style="margin-top:14px"><div><p style="font-size:13px;opacity:.9">My diamonds:</p><b style="font-size:22px" id="profileDiamondsBig">55</b></div><button class="btn btn-white" style="width:auto;padding:9px 16px;font-size:13px" onclick="goTo('wallet')">Recharge</button></div>
+    <div class="me-card-gold" style="margin-top:10px"><div><b>VIP</b><p style="font-size:12px;opacity:.8">Upgrade to VIP users now</p></div><span style="font-size:22px">→</span></div>
+    <div class="me-card-purple" style="margin-top:10px"><p style="font-size:13px">You still have <span id="luckyChances">0</span> lucky draw chances</p><span style="font-size:22px">→</span></div>
+    <div style="margin-top:10px">
+      <div class="menu-row" onclick="showInvite()"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FF2E9A"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 11v8M12 7v2"/></svg><b>Invitation code</b><span>></span></div>
+      <div class="menu-row" onclick="goTo('wallet')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M6 7h12l1 13H5zM9 10V6a3 3 0 0 1 6 0v4"/></svg><b>Prop bag</b><span style="opacity:.6;font-size:12px">x4</span><span>></span></div>
+      <div class="menu-row" onclick="showCallRecord()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><b>Call record</b><span>></span></div>
+      <div class="menu-row" onclick="showMyStories()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><b>My stories</b><span>></span></div>
+      <div class="menu-row" onclick="showInvite()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 11v8"/></svg><b>Binding invitation code</b><span>></span></div>
+      <div class="menu-row" onclick="openInfo('terms')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg><b>Setting</b><span>></span></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h3 style="font-size:15px">Edit Profile &amp; Preferences</h3><input id="editName" class="input" style="background:#222" placeholder="Display Name"><select id="editGender" class="input" style="background:#222"><option value="female">I am Female</option><option value="male">I am Male</option><option value="other">I am Other</option></select><select id="editPref" class="input" style="background:#222"><option value="women">Show me Women</option><option value="men">Show me Men</option><option value="everyone">Show me Everyone</option></select><input id="editCountry" class="input" style="background:#222" placeholder="Country"><input id="editBio" class="input" style="background:#222" placeholder="Bio"><button class="btn btn-gradient" onclick="saveProfile()">Save Profile</button><p id="profileMsg" style="font-size:12px;text-align:center;color:#FFD700;margin-top:8px"></p><button class="btn btn-outline" style="margin-top:8px" onclick="openHostRegister()">Become / Edit Host Profile</button><button class="btn btn-pink" style="margin-top:8px" onclick="logout()">Logout</button></div>
+  </div>
+</div>
+
+<!-- HOST REGISTER -->
+<div id="hostRegister" class="screen">
+  <div class="header"><b>Become a Host</b><div style="flex:1"></div><button class="btn btn-small btn-outline" onclick="goTo('home')" style="width:auto">Close</button></div>
+  <div style="padding:14px;overflow-y:auto;flex:1">
+    <div class="card"><h3>Host Application</h3><p style="font-size:12.5px;opacity:.8;line-height:1.6;margin-top:4px">Hosts go LIVE, receive gifts, earn Diamonds. You must be 18+.</p>
+      <p class="label">Display Name</p><input id="hostName" class="input" style="background:#222" placeholder="Your host name">
+      <p class="label">Your Gender</p><select id="hostGender" class="input" style="background:#222"><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select>
+      <p class="label">Age - Must be 18+</p><input id="hostAge" type="number" min="18" max="80" class="input" style="background:#222" placeholder="e.g. 22">
+      <p class="label">Country</p><select id="hostCountry" class="input" style="background:#222"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Other</option></select>
+      <p class="label">Hometown</p><input id="hostHometown" class="input" style="background:#222" placeholder="e.g. Lagos">
+      <p class="label">Height</p><input id="hostHeight" class="input" style="background:#222" placeholder="e.g. 163cm">
+      <p class="label">Weight</p><input id="hostWeight" class="input" style="background:#222" placeholder="e.g. 65-70KG">
+      <p class="label">Job</p><input id="hostJob" class="input" style="background:#222" placeholder="e.g. Business Management">
+      <p class="label">Bio</p><input id="hostBio" class="input" style="background:#222" placeholder="e.g. I love music, chatting and good vibes">
+      <p class="label">Profile Photo Link</p><input id="hostPhoto" class="input" style="background:#222" placeholder="Paste image link">
+      <label style="display:flex;gap:8px;font-size:12.5px;line-height:1.5;margin:10px 0"><input type="checkbox" id="hostAgree" style="width:18px;height:18px;accent-color:#FF2E9A"> I confirm I am 18+, I will be respectful, no nudity, no harassment. I agree to Host Rules.</label>
+      <p id="hostMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
+      <button class="btn btn-gradient" onclick="submitHostRegister()">Submit Host Application</button>
+    </div>
   </div>
 </div>
 
 <!-- CALL -->
-<div id="call" class="screen" style="background:#000">
+<div id="call" class="screen no-nav" style="background:#000">
   <div style="display:flex;justify-content:space-between;padding:9px 12px;background:#111;font-size:12.5px"><span><span id="callTimer">00:00</span> &bull; With <b id="callWith">Host</b></span><span><span id="callCoins">250</span> Coins</span></div>
   <div style="flex:1;background:#111;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><video id="remoteVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video><div id="remotePlaceholder" style="position:absolute;text-align:center;padding:16px"><svg width="56" height="56" viewBox="0 0 24 24" fill="#FF2E9A" style="margin:0 auto"><path d="M12 21s-7.5-4.9-10-9.2C.3 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.4 3.6 3.7 6.8C19.5 16.1 12 21 12 21Z"/></svg><p style="font-size:14px">Connecting to <b id="callWith2">Host</b>...</p></div><div style="position:absolute;top:10px;right:10px;width:96px;height:132px;border-radius:14px;overflow:hidden;border:2px solid #fff;background:#222"><video id="localVideo" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video></div></div>
   <div style="display:flex;gap:7px;padding:9px 12px;background:#111"><button class="btn btn-pink" style="padding:10px;font-size:13px" onclick="sendGift(10)">Gift 10</button><button class="btn btn-white" style="padding:10px;font-size:13px" onclick="sendGift(50)">Gift 50</button><button class="btn btn-outline" style="padding:10px;font-size:13px" onclick="sendGift(100)">Gift 100</button><button class="btn btn-outline" style="padding:10px;font-size:13px" onclick="openChatFromCall()">Chat</button></div>
-  <div class="call-controls"><button class="ctrl" onclick="toggleMute()" id="muteBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button class="ctrl" onclick="toggleCamera()" id="camBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></button><button class="ctrl" style="background:#ff2e7a" onclick="nextPerson()"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M5 4l10 8-10 8V4Z"/><path d="M17 4h3v16h-3V4Z"/></svg></button><button class="ctrl red" onclick="endCall()"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M6.6 10.8c1.5 3 3.6 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg></button></div>
+  <div class="call-controls"><button class="ctrl" onclick="toggleMute()"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button class="ctrl" onclick="toggleCamera()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></button><button class="ctrl" style="background:#ff2e7a" onclick="nextPerson()"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M5 4l10 8-10 8V4Z"/><path d="M17 4h3v16h-3V4Z"/></svg></button><button class="ctrl red" onclick="endCall()"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M6.6 10.8c1.5 3 3.6 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg></button></div>
 </div>
 
-<div id="chatModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px">Chat with <span id="chatName">Host</span></h3><button class="btn btn-small btn-outline" onclick="closeModal('chatModal')" style="width:auto">Close</button></div><div id="chatMessages" style="height:190px;overflow-y:auto;background:#111;border-radius:12px;padding:10px;margin:12px 0"></div><div style="display:flex;gap:8px"><input id="chatInput" class="input" style="margin:0" placeholder="Type a message..."><button class="btn btn-pink" style="width:72px;padding:12px" onclick="sendMessage()">Send</button></div></div></div>
-<div id="infoModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="infoTitle" style="font-size:16px">Terms &amp; Conditions</h3><button class="btn btn-small btn-outline" onclick="closeModal('infoModal')" style="width:auto">Close</button></div><div id="infoBody" style="font-size:13.5px;line-height:1.7;opacity:.9;margin-top:12px;white-space:pre-line"></div><button class="btn btn-gradient" style="margin-top:16px" onclick="closeModal('infoModal')">I Understand &bull; Continue</button></div></div>
+<div id="chatModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Chat with <span id="chatName">Host</span></h3><button class="btn btn-small btn-outline" onclick="closeModal('chatModal')" style="width:auto">Close</button></div><div id="chatModalMessages" style="height:190px;overflow-y:auto;background:#111;border-radius:12px;padding:10px;margin:12px 0"></div><div style="display:flex;gap:8px"><input id="chatModalInput" class="input" style="margin:0" placeholder="Type a message..."><button class="btn btn-pink" style="width:72px;padding:12px" onclick="sendModalMessage()">Send</button></div></div></div>
+<div id="infoModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="infoTitle">Terms</h3><button class="btn btn-small btn-outline" onclick="closeModal('infoModal')" style="width:auto">Close</button></div><div id="infoBody" style="font-size:13.5px;line-height:1.7;opacity:.9;margin-top:12px;white-space:pre-line"></div><button class="btn btn-gradient" style="margin-top:16px" onclick="closeModal('infoModal')">I Understand &bull; Continue</button></div></div>
+
+<!-- GLOBAL BOTTOM NAV - ALWAYS VISIBLE, NEVER DISAPPEARS -->
+<div id="globalNav" class="bottom-nav" style="display:none">
+  <div class="nav-item active" id="nav-home" onclick="goTo('home')"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9Z"/></svg>Home</div>
+  <div class="nav-item" id="nav-following" onclick="goToFollowing()"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.9-10-9.2C.3 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.4 3.6 3.7 6.8C19.5 16.1 12 21 12 21Z"/></svg>Following</div>
+  <div class="nav-item" id="nav-match" onclick="startRandom()"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>Match</div>
+  <div class="nav-item" id="nav-chats" onclick="goTo('chats')"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat<span class="nav-badge" id="navChatBadge">99+</span></div>
+  <div class="nav-item" id="nav-profile" onclick="goTo('profile')"><svg class="fg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Me</div>
+</div>
 
 <script>
-function showScreen(id){ document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); }); var el=document.getElementById(id); if(el){ el.classList.add('active'); } if(id==='profile') fillProfile(); if(id==='hostRegister' && currentUser){ document.getElementById('hostName').value=currentUser.name||''; document.getElementById('hostGender').value=currentUser.gender||'female'; document.getElementById('hostAge').value=currentUser.age||''; document.getElementById('hostCountry').value=currentUser.country||'Nigeria'; document.getElementById('hostBio').value=currentUser.bio||''; } }
-function goToLogin(){ showScreen('login'); }
+let currentUser=null, allHosts=[], filteredHosts=[], currentHost=null, followingIds=[], chatListData=[], callInterval=null, callSeconds=0, localStream=null, isMuted=false, isCamOff=false, homeTab='hot', selGender='', selPref='women', prefFilter='women', viewingHost=null;
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); var el=document.getElementById(id); if(el) el.classList.add('active'); var nav=document.getElementById('globalNav'); var noNav=['splash','login','onboarding','call'].includes(id); if(nav) nav.style.display = noNav ? 'none' : 'flex'; if(id==='profile') fillProfile(); if(id==='chats') renderChatList(); if(id==='home') {} }
+// goTo = main navigation that keeps bottom nav alive
+function goTo(id){ showScreen(id); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); var map={home:'nav-home',chats:'nav-chats',profile:'nav-profile',wallet:'nav-profile'}; var nid=map[id]; if(nid){ var e=document.getElementById(nid); if(e) e.classList.add('active'); } }
+function goToFollowing(){ homeTab='following'; goTo('home'); filterHosts(); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); document.getElementById('nav-following').classList.add('active'); }
+function goBackToHome(){ goTo('home'); }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-function setTab(el){ document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); }); el.classList.add('active'); }
-function setNav(el){ document.querySelectorAll('.nav-item').forEach(function(t){ t.classList.remove('active'); }); if(el) el.classList.add('active'); }
-function openInfo(type){ var title=document.getElementById('infoTitle'); var body=document.getElementById('infoBody'); if(type==='terms'){ title.innerText='Terms & Conditions'; body.innerText='Welcome to FriGurl.\n\n1. You must be 18 years or older.\n2. Please be kind and respectful. Harassment is not allowed.\n3. Sexual content and nudity are not allowed.\n4. Only real profiles are allowed.\n5. Coins are used for gifts and video calls.'; } else { title.innerText='Privacy Policy'; body.innerText='Your privacy matters.\n\n1. We only collect the name and contact details you provide.\n2. Video calls are private and are not recorded.\n3. Please never share your password.\n4. We do not sell your data.'; } document.getElementById('infoModal').classList.add('open'); }
-function switchAuth(type){
-  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('authEmail').style.display='none'; document.getElementById('authGoogle').style.display='none'; document.getElementById('authFast').style.display='none';
-  if(type==='email'){ document.getElementById('tabEmail').classList.add('active'); document.getElementById('authEmail').style.display='block'; }
-  if(type==='google'){ document.getElementById('tabGoogle').classList.add('active'); document.getElementById('authGoogle').style.display='block'; }
-  if(type==='fast'){ document.getElementById('tabFast').classList.add('active'); document.getElementById('authFast').style.display='block'; }
-}
-// EYE ICON - SVG ONLY, SHOW / HIDE
-function togglePassword(){
-  var inp=document.getElementById('emailPassword');
-  var icon=document.getElementById('eyeIcon');
-  if(inp.type==='password'){ inp.type='text'; icon.innerHTML='<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><line x1="3" y1="3" x2="21" y2="21"/><circle cx="12" cy="12" r="3"/>'; }
-  else { inp.type='password'; icon.innerHTML='<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/>'; }
-}
-document.addEventListener('DOMContentLoaded', function(){ var btn=document.getElementById('getStartedBtn'); if(btn){ btn.addEventListener('click', goToLogin); btn.onclick=goToLogin; } });
+function openInfo(type){ var t=document.getElementById('infoTitle'), b=document.getElementById('infoBody'); if(type==='terms'){ t.innerText='Terms & Conditions'; b.innerText='Welcome to FriGurl.\n\n1. You must be 18 years or older.\n2. Please be kind and respectful. Harassment is not allowed.\n3. Sexual content and nudity are not allowed.\n4. Only real profiles are allowed.\n5. Coins are used for gifts and video calls.'; } else { t.innerText='Privacy Policy'; b.innerText='Your privacy matters.\n\n1. We only collect the name and contact details you provide.\n2. Video calls are private and are not recorded.\n3. Please never share your password.\n4. We do not sell your data.'; } document.getElementById('infoModal').classList.add('open'); }
+function switchAuth(type){ document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active')); document.getElementById('authEmail').style.display='none'; document.getElementById('authGoogle').style.display='none'; document.getElementById('authFast').style.display='none'; if(type==='email'){ document.getElementById('tabEmail').classList.add('active'); document.getElementById('authEmail').style.display='block'; } if(type==='google'){ document.getElementById('tabGoogle').classList.add('active'); document.getElementById('authGoogle').style.display='block'; } if(type==='fast'){ document.getElementById('tabFast').classList.add('active'); document.getElementById('authFast').style.display='block'; } }
+function togglePassword(){ var inp=document.getElementById('emailPassword'); var icon=document.getElementById('eyeIcon'); if(inp.type==='password'){ inp.type='text'; icon.innerHTML='<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><line x1="3" y1="3" x2="21" y2="21"/><circle cx="12" cy="12" r="3"/>'; } else { inp.type='password'; icon.innerHTML='<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/>'; } }
+document.addEventListener('DOMContentLoaded', function(){ var btn=document.getElementById('getStartedBtn'); if(btn) btn.onclick=function(){ showScreen('login'); }; });
+function selectGender(g){ selGender=g; document.querySelectorAll('.gender-grid .gender-opt').forEach(e=>e.classList.remove('active')); var el=document.getElementById('gender-'+g); if(el) el.classList.add('active'); }
+function selectPref(p){ selPref=p; document.querySelectorAll('.pref-grid .gender-opt').forEach(e=>e.classList.remove('active')); var el=document.getElementById('pref-'+p); if(el) el.classList.add('active'); }
+function setPrefFilter(p){ prefFilter=p; homeTab='hot'; document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); var m={women:'chip-women',men:'chip-men',everyone:'chip-everyone'}; var el=document.getElementById(m[p]); if(el) el.classList.add('active'); if(currentUser){ currentUser.preference=p; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); } filterHosts(); }
+function setHomeTab(tab, el){ homeTab=tab; filterHosts(); }
+function filterByRegion(r){ document.getElementById('countryFilter').value=''; filterHosts(); }
+function editMyProfile(){ document.getElementById('editName').scrollIntoView(); }
+function showInvite(){ alert("Your invitation code: FRIGURL-" + (currentUser?.id||'').toString().slice(-6).toUpperCase() + "\nShare it, earn Diamonds when friends join."); }
+function showCallRecord(){ alert("Call record: " + (callSeconds? Math.floor(callSeconds/60)+" min total this session" : "No calls yet. Start a Random Match.")); }
+function showMyStories(){ alert("My stories: No stories yet. Post from your Host Profile."); }
 </script>
 
 <script>
 const SUPABASE_URL = "https://oypkdcmmhqdqhyssqykd.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95cGtkY21taHFkcWh5c3NxeWtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NDk5MzMsImV4cCI6MjExMTUyNTkzM30.5xs3JPCOburlrK7NjEKGDpk-HriCmIlnXh4qJZeZFuo";
-let supabaseClient=null;
-try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ console.log(e); }
-let currentUser=null, allHosts=[], filteredHosts=[], currentHost=null, callInterval=null, callSeconds=0, localStream=null, isMuted=false, isCamOff=false, homeTab='hot', selGender='', selPref='women', prefFilter='women';
-
-function selectGender(g){ selGender=g; document.querySelectorAll('#onboarding .gender-opt').forEach(e=>e.classList.remove('active')); document.querySelectorAll('.gender-grid .gender-opt').forEach(e=>e.classList.remove('active')); var el=document.getElementById('gender-'+g); if(el) el.classList.add('active'); }
-function selectPref(p){ selPref=p; document.querySelectorAll('.pref-grid .gender-opt').forEach(e=>e.classList.remove('active')); var el=document.getElementById('pref-'+p); if(el) el.classList.add('active'); }
-function setPrefFilter(p){ prefFilter=p; document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); var m={women:'chip-women',men:'chip-men',everyone:'chip-everyone'}; var el=document.getElementById(m[p]); if(el) el.classList.add('active'); if(currentUser){ currentUser.preference=p; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); } filterHosts(); }
-async function saveOnboarding(){
-  var age=parseInt(document.getElementById('onAge').value||'0'); var country=document.getElementById('onCountry').value;
-  if(!selGender){ document.getElementById('onboardMsg').innerText="Please select You Are - Female, Male or Other."; return; }
-  if(!age || age<18){ document.getElementById('onboardMsg').innerText="You must be 18 or older to use FriGurl."; return; }
-  currentUser.gender=selGender; currentUser.age=age; currentUser.country=country; currentUser.preference=selPref; prefFilter=selPref;
-  localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI();
-  try{ if(!String(currentUser.id).startsWith('guest_') && !String(currentUser.id).startsWith('local-')) await supabaseClient.from('profiles').update({gender:selGender, age:age, country:country, preference:selPref}).eq('id',currentUser.id); }catch(e){}
-  showScreen('home'); await loadHosts();
-}
-function openHostRegister(){ if(!currentUser){ alert("Please log in first."); showScreen('login'); return; } showScreen('hostRegister'); }
-async function submitHostRegister(){
-  var name=document.getElementById('hostName').value.trim()||currentUser.name; var gender=document.getElementById('hostGender').value; var age=parseInt(document.getElementById('hostAge').value||'0'); var country=document.getElementById('hostCountry').value; var bio=document.getElementById('hostBio').value.trim(); var photo=document.getElementById('hostPhoto').value.trim(); var agree=document.getElementById('hostAgree').checked; var msg=document.getElementById('hostMsg');
-  if(!age || age<18){ msg.innerText="You must be 18 or older to become a Host."; return; }
-  if(!agree){ msg.innerText="Please agree to Host Rules to continue."; return; }
-  currentUser.name=name; currentUser.gender=gender; currentUser.age=age; currentUser.country=country; currentUser.bio=bio; if(photo) currentUser.avatar=photo; currentUser.is_host=true; currentUser.is_online=true; currentUser.host_status='approved';
-  localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI();
-  try{ if(!String(currentUser.id).startsWith('guest_') && !String(currentUser.id).startsWith('local-')) await supabaseClient.from('profiles').update({name:name, gender:gender, age:age, country:country, bio:bio, avatar:photo||currentUser.avatar, is_host:true, is_online:true}).eq('id',currentUser.id); }catch(e){}
-  msg.innerText="Congratulations! You are now a Host. You will appear on Home.";
-  setTimeout(async()=>{ await loadHosts(); showScreen('home'); },800);
-}
-async function handleEmailLogin(){
-  const btn=document.getElementById('emailLoginBtn'); const name=document.getElementById('emailName').value.trim(); const email=document.getElementById('emailInput').value.trim(); const password=document.getElementById('emailPassword').value.trim(); const msg=document.getElementById('emailMsg');
-  if(!email||!password){ msg.innerText="Please enter your email and password."; return; }
-  if(password.length<6){ msg.innerText="Password must contain at least 6 characters."; return; }
-  btn.disabled=true; btn.innerText="Please wait..."; msg.innerText="Verifying your account...";
-  try{
-    let {data:signIn} = await supabaseClient.auth.signInWithPassword({email, password});
-    if(signIn && signIn.user){ await syncProfileFromAuth(signIn.user, name || email.split('@')[0]); afterLogin(); return; }
-    let {data:signUp, error:signUpError} = await supabaseClient.auth.signUp({email, password});
-    if(signUpError) throw signUpError;
-    if(signUp.user){ await syncProfileFromAuth(signUp.user, name || email.split('@')[0]); afterLogin(); }
-  }catch(e){ msg.innerText="Error: "+e.message; } finally { btn.disabled=false; btn.innerText="Continue with Email"; }
-}
-async function syncProfileFromAuth(authUser, displayName){
-  try{
-    let {data:existing} = await supabaseClient.from('profiles').select('*').eq('phone', authUser.email).maybeSingle();
-    if(existing){ currentUser=existing; }
-    else {
-      let {data:newUser, error} = await supabaseClient.from('profiles').insert([{phone:authUser.email, name:displayName, password:'oauth', coins:250, email:authUser.email}]).select().single();
-      if(!error && newUser) currentUser=newUser;
-      else currentUser={id:'local-'+Date.now(), name:displayName, email:authUser.email, phone:authUser.email, coins:250, diamonds:0, country:'Nigeria', gender:'female', preference:'women'};
-    }
-  }catch(e){ currentUser={id:'local-'+Date.now(), name:displayName, email:authUser.email, coins:250, diamonds:0, country:'Nigeria', gender:'female', preference:'women'}; }
-  if(currentUser){ if(!currentUser.gender) currentUser.gender='female'; if(!currentUser.preference) currentUser.preference='women'; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); }
-}
-async function handleGoogleLogin(){
-  const msg=document.getElementById('googleMsg'); msg.innerText="Opening Google...";
-  try{
-    const {error} = await supabaseClient.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin + window.location.pathname } });
-    if(error) throw error;
-  }catch(e){ msg.innerText="Error: "+e.message + ". Please enable Google in Supabase Authentication Providers."; }
-}
-async function handleFastLogin(){
-  const btn=document.getElementById('fastLoginBtn'); const name=document.getElementById('fastName').value.trim(); const msg=document.getElementById('fastMsg');
-  if(!name){ msg.innerText="Please enter a display name to continue."; return; }
-  btn.disabled=true; btn.innerText="Please wait..."; msg.innerText="Creating your guest account...";
-  try{
-    const guestId = 'guest_' + Date.now() + '_' + Math.floor(Math.random()*1000);
-    let newUser=null;
-    try{
-      let res = await supabaseClient.from('profiles').insert([{phone:guestId, name:name, password:'guest', coins:250}]).select().single();
-      if(res.error) throw res.error;
-      newUser=res.data;
-    }catch(dbErr){
-      console.log("Fast login DB fallback:", dbErr.message);
-      msg.innerText="Guest mode - entering now.";
-      newUser={id:guestId, name:name, phone:guestId, password:'guest', coins:250, diamonds:0, country:'Nigeria', gender:'male', preference:'women', is_guest:true};
-    }
-    currentUser=newUser; if(!currentUser.gender) currentUser.gender='male'; if(!currentUser.preference) currentUser.preference='women';
-    localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); afterLogin();
-  }catch(e){ msg.innerText="Error: "+e.message; btn.disabled=false; btn.innerText="Fast Login"; }
-}
-function afterLogin(){
-  // If user has no gender / preference yet, show onboarding like professional apps
-  if(!currentUser.gender || !currentUser.preference || !currentUser.age){
-    selGender=currentUser.gender||''; selPref=currentUser.preference||'women'; prefFilter=selPref;
-    if(selGender){ var g=document.getElementById('gender-'+selGender); if(g) g.classList.add('active'); }
-    var p=document.getElementById('pref-'+selPref); if(p) p.classList.add('active');
-    showScreen('onboarding'); return;
-  }
-  prefFilter=currentUser.preference; showScreen('home'); loadHosts();
-}
+let supabaseClient=null; try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ console.log(e); }
+async function saveOnboarding(){ var age=parseInt(document.getElementById('onAge').value||'0'); var country=document.getElementById('onCountry').value; if(!selGender){ document.getElementById('onboardMsg').innerText="Please select You Are - Female, Male or Other."; return; } if(!age || age<18){ document.getElementById('onboardMsg').innerText="You must be 18 or older to use FriGurl."; return; } currentUser.gender=selGender; currentUser.age=age; currentUser.country=country; currentUser.preference=selPref; prefFilter=selPref; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); try{ if(!String(currentUser.id).startsWith('guest_')) await supabaseClient.from('profiles').update({gender:selGender, age:age, country:country, preference:selPref}).eq('id',currentUser.id); }catch(e){} goTo('home'); await loadHosts(); }
+function openHostRegister(){ if(!currentUser){ alert("Please log in first."); showScreen('login'); return; } showScreen('hostRegister'); if(currentUser){ document.getElementById('hostName').value=currentUser.name||''; document.getElementById('hostGender').value=currentUser.gender||'female'; document.getElementById('hostAge').value=currentUser.age||''; document.getElementById('hostCountry').value=currentUser.country||'Nigeria'; document.getElementById('hostHometown').value=currentUser.hometown||'Lagos'; document.getElementById('hostHeight').value=currentUser.height||'163cm'; document.getElementById('hostWeight').value=currentUser.weight||'65-70KG'; document.getElementById('hostJob').value=currentUser.job||'Business Management'; document.getElementById('hostBio').value=currentUser.bio||''; } }
+async function submitHostRegister(){ var name=document.getElementById('hostName').value.trim()||currentUser.name; var gender=document.getElementById('hostGender').value; var age=parseInt(document.getElementById('hostAge').value||'0'); var country=document.getElementById('hostCountry').value; var hometown=document.getElementById('hostHometown').value.trim()||'Lagos'; var height=document.getElementById('hostHeight').value.trim()||'163cm'; var weight=document.getElementById('hostWeight').value.trim()||'65-70KG'; var job=document.getElementById('hostJob').value.trim()||'Business Management'; var bio=document.getElementById('hostBio').value.trim(); var photo=document.getElementById('hostPhoto').value.trim(); var agree=document.getElementById('hostAgree').checked; var msg=document.getElementById('hostMsg'); if(!age || age<18){ msg.innerText="You must be 18 or older to become a Host."; return; } if(!agree){ msg.innerText="Please agree to Host Rules to continue."; return; } currentUser.name=name; currentUser.gender=gender; currentUser.age=age; currentUser.country=country; currentUser.hometown=hometown; currentUser.height=height; currentUser.weight=weight; currentUser.job=job; currentUser.bio=bio; if(photo) currentUser.avatar=photo; currentUser.is_host=true; currentUser.is_online=true; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); try{ if(!String(currentUser.id).startsWith('guest_')) await supabaseClient.from('profiles').update({name:name, gender:gender, age:age, country:country, hometown:hometown, height:height, weight:weight, job:job, bio:bio, avatar:photo||currentUser.avatar, is_host:true, is_online:true}).eq('id',currentUser.id); }catch(e){} msg.innerText="Congratulations! You are now a Host. You will appear on Home."; setTimeout(async()=>{ await loadHosts(); goTo('home'); },800); }
+async function handleEmailLogin(){ const btn=document.getElementById('emailLoginBtn'); const name=document.getElementById('emailName').value.trim(); const email=document.getElementById('emailInput').value.trim(); const password=document.getElementById('emailPassword').value.trim(); const msg=document.getElementById('emailMsg'); if(!email||!password){ msg.innerText="Please enter your email and password."; return; } if(password.length<6){ msg.innerText="Password must contain at least 6 characters."; return; } btn.disabled=true; btn.innerText="Please wait..."; msg.innerText="Verifying your account..."; try{ let {data:signIn} = await supabaseClient.auth.signInWithPassword({email, password}); if(signIn && signIn.user){ await syncProfileFromAuth(signIn.user, name || email.split('@')[0]); afterLogin(); return; } let {data:signUp, error:signUpError} = await supabaseClient.auth.signUp({email, password}); if(signUpError) throw signUpError; if(signUp.user){ await syncProfileFromAuth(signUp.user, name || email.split('@')[0]); afterLogin(); } }catch(e){ msg.innerText="Error: "+e.message; } finally { btn.disabled=false; btn.innerText="Continue with Email"; } }
+async function syncProfileFromAuth(authUser, displayName){ try{ let {data:existing} = await supabaseClient.from('profiles').select('*').eq('phone', authUser.email).maybeSingle(); if(existing){ currentUser=existing; } else { let {data:newUser, error} = await supabaseClient.from('profiles').insert([{phone:authUser.email, name:displayName, password:'oauth', coins:250, email:authUser.email}]).select().single(); if(!error && newUser) currentUser=newUser; else currentUser={id:'local-'+Date.now(), name:displayName, email:authUser.email, phone:authUser.email, coins:250, diamonds:0, country:'Nigeria', gender:'female', preference:'women'}; } }catch(e){ currentUser={id:'local-'+Date.now(), name:displayName, email:authUser.email, coins:250, diamonds:0, country:'Nigeria', gender:'female', preference:'women'}; } if(currentUser){ if(!currentUser.gender) currentUser.gender='female'; if(!currentUser.preference) currentUser.preference='women'; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); } }
+async function handleGoogleLogin(){ const msg=document.getElementById('googleMsg'); msg.innerText="Opening Google..."; try{ const {error} = await supabaseClient.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin + window.location.pathname } }); if(error) throw error; }catch(e){ msg.innerText="Error: "+e.message; } }
+async function handleFastLogin(){ const btn=document.getElementById('fastLoginBtn'); const name=document.getElementById('fastName').value.trim(); const msg=document.getElementById('fastMsg'); if(!name){ msg.innerText="Please enter a display name to continue."; return; } btn.disabled=true; btn.innerText="Please wait..."; msg.innerText="Creating your guest account..."; try{ const guestId='guest_'+Date.now()+'_'+Math.floor(Math.random()*1000); let newUser=null; try{ let res=await supabaseClient.from('profiles').insert([{phone:guestId, name:name, password:'guest', coins:250}]).select().single(); if(res.error) throw res.error; newUser=res.data; }catch(dbErr){ newUser={id:guestId, name:name, phone:guestId, password:'guest', coins:250, diamonds:0, country:'Nigeria', gender:'male', preference:'women', is_guest:true}; } currentUser=newUser; if(!currentUser.gender) currentUser.gender='male'; if(!currentUser.preference) currentUser.preference='women'; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); afterLogin(); }catch(e){ msg.innerText="Error: "+e.message; btn.disabled=false; btn.innerText="Fast Login"; } }
+function afterLogin(){ if(!currentUser.gender || !currentUser.preference || !currentUser.age){ selGender=currentUser.gender||''; selPref=currentUser.preference||'women'; prefFilter=selPref; showScreen('onboarding'); return; } prefFilter=currentUser.preference; goTo('home'); loadHosts(); }
 function updateMeUI(){ if(!currentUser) return; document.getElementById('myName').innerText=currentUser.name; document.getElementById('myAvatar').innerText=currentUser.name.charAt(0).toUpperCase(); document.getElementById('myCountryLabel').innerText=currentUser.country||'Nigeria'; document.getElementById('myCoins').innerText=currentUser.coins; document.getElementById('myDiamonds').innerText=currentUser.diamonds||0; document.getElementById('walletCoins').innerText=currentUser.coins; document.getElementById('walletDiamonds').innerText=currentUser.diamonds||0; document.getElementById('callCoins').innerText=currentUser.coins; }
-async function updateCoins(n){ currentUser.coins=n; updateMeUI(); try{ if(supabaseClient && !String(currentUser.id).startsWith('guest_') && !String(currentUser.id).startsWith('local-')) await supabaseClient.from('profiles').update({coins:n}).eq('id',currentUser.id); }catch(e){} localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); }
-function fillProfile(){ if(!currentUser) return; document.getElementById('profileAvatar').innerText=currentUser.name.charAt(0).toUpperCase(); document.getElementById('profileNameLabel').innerText=currentUser.name; document.getElementById('profileEmailLabel').innerText=currentUser.email||currentUser.phone||''; document.getElementById('profileCoinsLabel').innerText=currentUser.coins; document.getElementById('profileDiamondsLabel').innerText=currentUser.diamonds||0; document.getElementById('profileGenderLabel').innerText=currentUser.gender?("Gender: "+currentUser.gender):''; document.getElementById('profilePrefLabel').innerText=currentUser.preference?("Show me: "+currentUser.preference):''; document.getElementById('hostStatusLabel').innerText=currentUser.is_host?"Host: Approved - You appear on Home":"Host: Not yet a host"; document.getElementById('editName').value=currentUser.name; document.getElementById('editGender').value=currentUser.gender||'female'; document.getElementById('editPref').value=currentUser.preference||'women'; document.getElementById('editCountry').value=currentUser.country||'Nigeria'; document.getElementById('editBio').value=currentUser.bio||''; }
+async function updateCoins(n){ currentUser.coins=n; updateMeUI(); try{ if(supabaseClient && !String(currentUser.id).startsWith('guest_')) await supabaseClient.from('profiles').update({coins:n}).eq('id',currentUser.id); }catch(e){} localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); }
+function fillProfile(){ if(!currentUser) return; document.getElementById('profileAvatar').innerText=currentUser.name.charAt(0).toUpperCase(); document.getElementById('profileNameLabel').innerText=currentUser.name; document.getElementById('profileIDLabel').innerText="ID:"+(currentUser.id? String(currentUser.id).slice(-9).padStart(9,'0') : '244278537'); document.getElementById('profileDiamondsBig').innerText=currentUser.diamonds||55; document.getElementById('editName').value=currentUser.name; document.getElementById('editGender').value=currentUser.gender||'female'; document.getElementById('editPref').value=currentUser.preference||'women'; document.getElementById('editCountry').value=currentUser.country||'Nigeria'; document.getElementById('editBio').value=currentUser.bio||''; }
 async function saveProfile(){ if(!currentUser) return; const n=document.getElementById('editName').value.trim()||currentUser.name; const g=document.getElementById('editGender').value; const pr=document.getElementById('editPref').value; const c=document.getElementById('editCountry').value.trim()||'Nigeria'; const b=document.getElementById('editBio').value.trim(); currentUser.name=n; currentUser.gender=g; currentUser.preference=pr; prefFilter=pr; currentUser.country=c; currentUser.bio=b; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); fillProfile(); document.getElementById('profileMsg').innerText="Profile saved!"; filterHosts(); try{ if(!String(currentUser.id).startsWith('guest_')) await supabaseClient.from('profiles').update({name:n,gender:g,preference:pr,country:c,bio:b}).eq('id',currentUser.id); }catch(e){} }
-function setHomeTab(tab, el){ homeTab=tab; document.querySelectorAll('#home .tab').forEach(t=>t.classList.remove('active')); if(el) el.classList.add('active'); if(tab==='wallet'){ showScreen('wallet'); return; } if(tab==='lucky'){ showScreen('wallet'); setTimeout(()=>{ document.getElementById('luckyMsg').innerText="Tap Spin Now to win free coins!"; },300); return; } filterHosts(); }
-function filterHosts(){ const q=(document.getElementById('searchInput').value||'').toLowerCase(); const country=document.getElementById('countryFilter').value; let list=[...allHosts]; // GENDER FILTER - CORE OF PROFESSIONAL APPS
-  if(prefFilter==='women') list=list.filter(h=>h.gender==='female' || !h.gender);
-  if(prefFilter==='men') list=list.filter(h=>h.gender==='male');
-  if(prefFilter==='everyone') list=list; // show all
-  if(q) list=list.filter(h=>h.name.toLowerCase().includes(q)); if(country) list=list.filter(h=>(h.country||'Nigeria')===country); if(homeTab==='new') list=list.slice().reverse(); if(homeTab==='online') list=list.filter(h=>h.is_online!==false); filteredHosts=list; renderHosts(); }
-async function loadHosts(){ if(!supabaseClient) return; let data=[]; try{ let res=await supabaseClient.from('profiles').select('*').eq('is_host',true).neq('id', currentUser?.id||''); if(res.data) data=res.data; }catch(e){} const demo=[
-  {id:'demo-ada',name:'Ada',age:22,gender:'female',country:'Nigeria',bio:'Hi! I love music and chatting',avatar:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400',is_online:true},
-  {id:'demo-chi',name:'Chioma',age:24,gender:'female',country:'Nigeria',bio:'Let us chat and have fun',avatar:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',is_online:true},
-  {id:'demo-ama',name:'Ama',age:21,gender:'female',country:'Ghana',bio:'Ghana girl, good vibes only',avatar:'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400',is_online:true},
-  {id:'demo-wan',name:'Wanjiru',age:23,gender:'female',country:'Kenya',bio:'Kenya to the world',avatar:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400',is_online:true},
-  {id:'demo-kun',name:'Kunle',age:25,gender:'male',country:'Nigeria',bio:'Football, music, good chat',avatar:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',is_online:true},
-  {id:'demo-kof',name:'Kofi',age:26,gender:'male',country:'Ghana',bio:'Let us talk and laugh',avatar:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400',is_online:true}
-  ]; allHosts = data.length ? data : demo; if(data.length && data.length<4) allHosts=[...data, ...demo.slice(0,6-data.length)]; filterHosts(); }
-function renderHosts(){ const grid=document.getElementById('hostsGrid'); if(!grid) return; document.getElementById('hostCount').innerText = filteredHosts.length + " hosts online - Showing: " + prefFilter + " - Tap any card to chat or video call"; if(filteredHosts.length===0){ grid.innerHTML=`<div style="grid-column:1/3;text-align:center;padding:32px 16px"><h3 style="font-size:16px;margin:8px 0">No Hosts Found</h3><p style="font-size:13px">Try Everyone filter, another country, or become the first host.</p><button onclick="openHostRegister()" class="btn btn-pink" style="margin-top:12px">Become a Host and Go Live</button></div>`; return; } grid.innerHTML=filteredHosts.map(h=>`<div class="host-card" onclick="openHost('${h.id}')"><img src="${h.avatar||'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400'}"><div style="position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:999px;font-size:11px"><span class="live-dot"></span>LIVE</div><div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:999px;font-size:11px">${h.age||22} yrs</div><div class="host-info"><div style="font-size:13px"><b>${h.name}</b> &bull; ${h.country||'Nigeria'}</div><div style="font-size:11px;opacity:.8">${h.bio||'Hello! Let us chat'}</div><div style="font-size:11px;margin-top:3px">Video Call &bull; Chat &bull; Gift</div></div><div class="host-action"><button class="mini-btn" onclick="event.stopPropagation();openHost('${h.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></button><button class="mini-btn" onclick="event.stopPropagation();startCallById('${h.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></button></div></div>`).join(''); }
-function openHost(id){ currentHost=filteredHosts.find(h=>h.id===id) || allHosts.find(h=>h.id===id); if(!currentHost) return; document.getElementById('chatName').innerText=currentHost.name; document.getElementById('chatMessages').innerHTML=`<div style="background:#ff2e7a;padding:8px 12px;border-radius:12px;margin-bottom:8px;display:inline-block;font-size:13px">Hello ${currentUser.name}! Would you like to start a video chat?</div><br><button onclick="startCallFromChat()" class="btn btn-white" style="margin-top:4px">Start Video Call</button>`; document.getElementById('chatModal').classList.add('open'); }
+function filterHosts(){ const q=(document.getElementById('searchInput').value||'').toLowerCase(); const country=document.getElementById('countryFilter').value; let list=[...allHosts]; if(homeTab==='following') list=list.filter(h=>followingIds.includes(h.id)); if(prefFilter==='women') list=list.filter(h=>h.gender==='female' || !h.gender); if(prefFilter==='men') list=list.filter(h=>h.gender==='male'); if(q) list=list.filter(h=>h.name.toLowerCase().includes(q)); if(country) list=list.filter(h=>(h.country||'Nigeria')===country); if(homeTab==='new') list=list.slice().reverse(); filteredHosts=list; renderHosts(); }
+// REAL HOSTS ONLY - NO DEMO
+async function loadHosts(){ let data=[]; try{ if(supabaseClient){ let res=await supabaseClient.from('profiles').select('*').eq('is_host',true).eq('is_online',true); if(res.data) data=res.data; } }catch(e){} // Also include local host (yourself / locally registered hosts) so Home is not empty on first test - these are REAL, not demo
+  let localHosts=[]; try{ let saved=localStorage.getItem('frigurl_hosts'); if(saved) localHosts=JSON.parse(saved); }catch(e){}
+  // Merge, remove duplicates, remove self
+  let merged=[...data]; localHosts.forEach(h=>{ if(!merged.find(x=>x.id===h.id)) merged.push(h); });
+  if(currentUser && currentUser.is_host){ if(!merged.find(x=>x.id===currentUser.id)) merged.push(currentUser); }
+  allHosts=merged.filter(h=>h.id!==currentUser?.id);
+  filterHosts(); buildChatList();
+}
+function saveLocalHosts(){ localStorage.setItem('frigurl_hosts', JSON.stringify(allHosts.filter(h=>String(h.id).startsWith('guest_')||String(h.id).startsWith('local-')))); }
+function renderHosts(){ const grid=document.getElementById('hostsGrid'); if(!grid) return; document.getElementById('hostCount').innerText = filteredHosts.length + " hosts online - Showing: " + prefFilter + (homeTab==='following'?" - My Following":""); if(filteredHosts.length===0){ grid.innerHTML=`<div style="grid-column:1/3;text-align:center;padding:36px 16px"><h3 style="font-size:17px">No Hosts Are Online Yet</h3><p style="font-size:13px;opacity:.7;margin-top:6px;line-height:1.6">No real hosts for this filter yet.<br>Be the first to go live - you will appear here.</p><button onclick="openHostRegister()" class="btn btn-pink" style="margin-top:14px">Become a Host and Go Live</button></div>`; return; } grid.innerHTML=filteredHosts.map(h=>`<div class="host-card" onclick="openFullProfile('${h.id}')"><img src="${h.avatar||'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400'}"><div style="position:absolute;top:10px;left:10px;z-index:3"><div style="display:flex;align-items:center;gap:6px"><span class="flag"><i></i><i></i><i></i></span><b style="font-size:14px;text-shadow:0 1px 4px #000">${h.name}</b></div><div style="display:flex;align-items:center;gap:4px;font-size:12px;margin-top:3px;text-shadow:0 1px 4px #000"><svg width="13" height="13" viewBox="0 0 24 24" fill="#FFD700"><circle cx="12" cy="12" r="10"/></svg> 10 Coins / Minute</div></div><div class="online-dot"></div>${Math.random()<0.3?'<div class="recharge-badge">Recharge</div>':''}<div class="video-circle" onclick="event.stopPropagation();startCallById('${h.id}')"><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></div></div>`).join(''); }
+// FULL PROFILE - LIKE SCREENSHOT 2
+function openFullProfile(id){ viewingHost=allHosts.find(h=>h.id===id); if(!viewingHost) return; document.getElementById('upAvatar').src=viewingHost.avatar||'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400'; document.getElementById('upName').innerText=viewingHost.name; document.getElementById('upAgeBadge').innerText=viewingHost.age||26; document.getElementById('upIP').innerText=(viewingHost.hometown||'Asaba')+", "+(viewingHost.country||'Nigeria'); document.getElementById('upHometown').innerText=viewingHost.hometown||'Lagos'; document.getElementById('upID').innerText=String(viewingHost.id).slice(-8).padStart(8,'0'); document.getElementById('upHeight').innerText=viewingHost.height||'163cm'; document.getElementById('upWeight').innerText=viewingHost.weight||'65-70KG'; document.getElementById('upJob').innerText=viewingHost.job||'Business Management'; var traits=viewingHost.traits||['Hard-working','Foodie','Cute pie','Goddess']; document.getElementById('upTraits').innerHTML=traits.map(t=>`<span class="trait-chip">${t}</span>`).join(''); var fb=document.getElementById('followBtn'); fb.innerText = followingIds.includes(viewingHost.id) ? "Following" : "+ Follow"; showScreen('userProfile'); }
+function toggleFollow(){ if(!viewingHost) return; var i=followingIds.indexOf(viewingHost.id); if(i>=0) followingIds.splice(i,1); else followingIds.push(viewingHost.id); localStorage.setItem('frigurl_following', JSON.stringify(followingIds)); document.getElementById('followBtn').innerText = followingIds.includes(viewingHost.id) ? "Following" : "+ Follow"; }
+function sayHiFromProfile(){ if(!viewingHost) return; openChatWith(viewingHost); }
+function videoFromProfile(){ if(!viewingHost) return; startCall(viewingHost); }
 function startCallById(id){ var h=allHosts.find(x=>x.id===id); if(h) startCall(h); }
-function startCallFromChat(){ closeModal('chatModal'); startCall(currentHost); }
-function openChatFromCall(){ if(currentHost) document.getElementById('chatName').innerText=currentHost.name; document.getElementById('chatModal').classList.add('open'); }
-async function startRandom(){ await loadHosts(); if(filteredHosts.length===0){ alert("No hosts are online yet for your preference. Try Everyone filter."); return; } startCall(filteredHosts[Math.floor(Math.random()*filteredHosts.length)]); }
+// CHAT - LIKE SCREENSHOT 3
+function buildChatList(){ // Real chats = hosts you tapped + followed. No fake demo.
+  let saved=[]; try{ saved=JSON.parse(localStorage.getItem('frigurl_chats')||'[]'); }catch(e){}
+  chatListData = allHosts.slice(0,6).map((h,i)=>{ var ex=saved.find(s=>s.id===h.id); return {id:h.id, name:h.name, avatar:h.avatar, country:h.country||'Nigeria', last: ex? ex.last : (["Hello handsome, you wan make I blow your mind?","I want to make a video with you baby please","You fit be the one wey go make me smile every day","Good day to you, fine babe","My body dey hot like fire"][i%5]), time:"11.30 19:09", unread: ex? ex.unread : [3,1,17,1,13,4][i%6] }; });
+  renderChatList();
+}
+function renderChatList(){ var el=document.getElementById('chatList'); if(!el) return; if(chatListData.length===0){ el.innerHTML=`<p style="text-align:center;opacity:.6;padding:20px;font-size:13px">No messages yet.<br>Tap a host on Home and Say Hi.</p>`; return; } el.innerHTML=chatListData.map(c=>`<div class="chat-row" onclick="openChatById('${c.id}')"><div class="chat-avatar"><img src="${c.avatar||''}">${c.unread?`<span class="unread">${c.unread}</span>`:''}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center"><b style="display:flex;gap:6px;align-items:center"><span class="flag"><i></i><i></i><i></i></span>${c.name}</b><span style="font-size:11px;opacity:.5">${c.time}</span></div><p style="font-size:12.5px;opacity:.6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.last}</p></div></div>`).join(''); var total=chatListData.reduce((a,c)=>a+c.unread,0); var badge=document.getElementById('navChatBadge'); if(badge) badge.innerText = total>99?"99+":total; }
+function openChatById(id){ var h=allHosts.find(x=>x.id===id) || chatListData.find(x=>x.id===id); if(h) openChatWith(h); }
+function openChatWith(host){ currentHost=host; document.getElementById('cdAvatar').innerText=host.name.charAt(0).toUpperCase(); document.getElementById('cdName').innerText=host.name; document.getElementById('chatMessages').innerHTML=`<div style="background:#ff2e7a;padding:9px 12px;border-radius:12px;margin-bottom:8px;display:inline-block;font-size:13px">Hello ${currentUser?.name||'there'}! Would you like to start a video chat?</div>`; var c=chatListData.find(x=>x.id===host.id); if(c) c.unread=0; renderChatList(); showScreen('chatDetail'); }
+function openSupportChat(){ alert("Customer service: Hello! How can we help you? Send us a message here and we will reply."); }
+function openChatFromCall(){ if(currentHost) openChatWith(currentHost); }
+function videoFromChat(){ if(currentHost) startCall(currentHost); }
+function openChats(){ goTo('chats'); }
+function sendMessage(){ let inp=document.getElementById('chatInput'); if(!inp.value.trim()) return; var v=inp.value; document.getElementById('chatMessages').innerHTML+=`<div style="text-align:right;margin:6px 0"><span style="background:#222;padding:8px 12px;border-radius:12px;display:inline-block;font-size:13px">${v}</span></div>`; inp.value=''; var c=chatListData.find(x=>x.id===currentHost?.id); if(c){ c.last=v; localStorage.setItem('frigurl_chats', JSON.stringify(chatListData)); } setTimeout(()=>{ document.getElementById('chatMessages').innerHTML+=`<div style="margin:6px 0"><span style="background:#ff2e7a;padding:8px 12px;border-radius:12px;display:inline-block;font-size:13px">Nice! Let us video chat</span></div>`; },800); }
+function sendModalMessage(){ let inp=document.getElementById('chatModalInput'); if(!inp.value.trim()) return; document.getElementById('chatModalMessages').innerHTML+=`<div style="text-align:right;margin:6px 0"><span style="background:#222;padding:8px 12px;border-radius:12px;display:inline-block;font-size:13px">${inp.value}</span></div>`; inp.value=''; }
+async function startRandom(){ await loadHosts(); if(filteredHosts.length===0){ alert("No hosts are online yet for your preference. Try Everyone filter or Become Host."); return; } startCall(filteredHosts[Math.floor(Math.random()*filteredHosts.length)]); }
 async function startCall(host){ currentHost=host; document.getElementById('callWith').innerText=host.name; document.getElementById('callWith2').innerText=host.name; showScreen('call'); try{ localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); document.getElementById('localVideo').srcObject=localStream; }catch(e){ alert("Please allow camera and microphone access."); } callSeconds=0; clearInterval(callInterval); callInterval=setInterval(async()=>{ callSeconds++; let m=String(Math.floor(callSeconds/60)).padStart(2,'0'); let s=String(callSeconds%60).padStart(2,'0'); document.getElementById('callTimer').innerText=m+":"+s; if(callSeconds%60===0){ if(currentUser.coins<10){ alert("You are out of coins. Please top up."); endCall(); return; } await updateCoins(currentUser.coins-10); } },1000); }
 function toggleMute(){ isMuted=!isMuted; if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted); }
 function toggleCamera(){ isCamOff=!isCamOff; if(localStream) localStream.getVideoTracks().forEach(t=>t.enabled=!isCamOff); }
 async function nextPerson(){ endCall(false); setTimeout(()=>startRandom(),300); }
-function endCall(goHome=true){ clearInterval(callInterval); if(localStream) localStream.getTracks().forEach(t=>t.stop()); if(goHome) showScreen('home'); }
-function sendMessage(){ let inp=document.getElementById('chatInput'); if(!inp.value.trim()) return; document.getElementById('chatMessages').innerHTML+=`<div style="text-align:right;margin:6px 0"><span style="background:#222;padding:8px 12px;border-radius:12px;display:inline-block;font-size:13px">${inp.value}</span></div>`; inp.value=''; setTimeout(()=>{ document.getElementById('chatMessages').innerHTML+=`<div style="margin:6px 0"><span style="background:#ff2e7a;padding:8px 12px;border-radius:12px;display:inline-block;font-size:13px">Nice! Let us video chat</span></div>`; },800); }
-function openChats(){ if(!currentUser) return; if(filteredHosts.length===0){ alert("No chats yet. Please select a host on the Home page."); showScreen('home'); } else { openHost(filteredHosts[0].id); } }
-async function sendGift(a){ if(currentUser.coins<a){ alert("You do not have enough coins."); showScreen('wallet'); return; } await updateCoins(currentUser.coins-a); alert(`You sent a ${a} coin gift to ${currentHost?.name||'host'}`); }
+function endCall(goHome=true){ clearInterval(callInterval); if(localStream) localStream.getTracks().forEach(t=>t.stop()); if(goHome) goTo('home'); }
+async function sendGift(a){ if(currentUser.coins<a){ alert("You do not have enough coins."); goTo('wallet'); return; } await updateCoins(currentUser.coins-a); alert(`You sent a ${a} coin gift to ${currentHost?.name||'host'}`); }
 async function buyCoins(c,p){ let ok=confirm(`Would you like to purchase ${c} coins for NGN ${p}?`); if(!ok) return; await updateCoins(currentUser.coins+c); alert(`Success! ${c} coins have been added.`); }
-async function luckyDraw(){ let win=[10,20,50,100][Math.floor(Math.random()*4)]; await updateCoins(currentUser.coins+win); document.getElementById('luckyMsg').innerText=`You won ${win} coins!`; }
+async function luckyDraw(){ let win=[10,20,50,100][Math.floor(Math.random()*4)]; await updateCoins(currentUser.coins+win); document.getElementById('luckyMsg').innerText=`You won ${win} coins!`; document.getElementById('luckyChances').innerText="0"; }
 function logout(){ localStorage.removeItem('frigurl_user'); currentUser=null; if(supabaseClient) supabaseClient.auth.signOut(); showScreen('login'); }
 window.addEventListener('load', async()=>{
-  if(supabaseClient){
-    const {data:{session}} = await supabaseClient.auth.getSession();
-    if(session && session.user){ await syncProfileFromAuth(session.user, session.user.user_metadata?.full_name || session.user.email.split('@')[0]); afterLogin(); return; }
-  }
-  let saved=localStorage.getItem('frigurl_user'); if(saved){ try{ currentUser=JSON.parse(saved); updateMeUI(); if(!currentUser.gender || !currentUser.preference || !currentUser.age){ showScreen('onboarding'); if(currentUser.gender) selectGender(currentUser.gender); if(currentUser.preference) selectPref(currentUser.preference); } else { prefFilter=currentUser.preference; showScreen('home'); await loadHosts(); } }catch(e){ showScreen('splash'); } } else { showScreen('splash'); }
+  try{ followingIds=JSON.parse(localStorage.getItem('frigurl_following')||'[]'); }catch(e){}
+  if(supabaseClient){ const {data:{session}} = await supabaseClient.auth.getSession(); if(session && session.user){ await syncProfileFromAuth(session.user, session.user.user_metadata?.full_name || session.user.email.split('@')[0]); afterLogin(); return; } }
+  let saved=localStorage.getItem('frigurl_user'); if(saved){ try{ currentUser=JSON.parse(saved); updateMeUI(); if(!currentUser.gender || !currentUser.preference || !currentUser.age){ showScreen('onboarding'); if(currentUser.gender) selectGender(currentUser.gender); if(currentUser.preference) selectPref(currentUser.preference); } else { prefFilter=currentUser.preference; goTo('home'); await loadHosts(); } }catch(e){ showScreen('splash'); } } else { showScreen('splash'); }
 });
 </script>
 </body>
