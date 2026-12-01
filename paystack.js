@@ -1,21 +1,13 @@
 // FriGurl Payment - Paystack
-// Only update payment logic in this file.
-
 async function buyCoins(coins, naira) {
   if (!currentUser) { alert("Please log in first."); return; }
   if (!window.PaystackPop) { alert("Payment is currently unavailable. Please try again."); return; }
-  if (!PAYSTACK_PUBLIC_KEY || !PAYSTACK_VERIFY_URL) { alert("Payment is not configured. Please contact support."); return; }
-
   let email = (currentUser.email || "").trim();
   if (!email.includes("@")) {
     email = (prompt("Enter your email address for the payment receipt:", "") || "").trim();
     if (!email.includes("@")) { alert("A valid email address is required for Paystack."); return; }
   }
-
   const reference = "FRIGURL-" + Date.now() + "-" + Math.floor(Math.random() * 100000);
-  const payButton = document.activeElement;
-  if (payButton) payButton.disabled = true;
-
   PaystackPop.newTransaction({
     key: PAYSTACK_PUBLIC_KEY,
     email: email,
@@ -32,22 +24,23 @@ async function buyCoins(coins, naira) {
         const data = await res.json();
         if (data && data.ok) {
           localStorage.setItem(processedKey, "1");
-          await updateCoins(currentUser.coins + coins, "Payment approved: " + coins + " Coins added. Reference: " + tx.reference);
-          addNotification("Payment Approved", coins + " Coins have been added to your wallet. Thank you for your purchase.");
-          alert("Payment successful. " + coins + " Coins have been added to your wallet.");
+          await updateCoins(currentUser.coins + coins, "Payment approved");
+          // REAL REWARD: Every successful purchase gives 1 Spin Chance
+          grantSpinChance(1, "Purchase reward");
+          addNotification("Payment Approved", coins + " Coins added. You also earned 1 Lucky Spin chance.");
+          alert("Payment successful. " + coins + " Coins added. You earned 1 Lucky Spin chance!");
         } else {
-          addNotification("Payment Failed", "We could not verify your payment. Reference: " + tx.reference + ". Please contact support if you were charged.");
-          alert("Payment could not be verified. Please contact support with reference: " + tx.reference);
+          addNotification("Payment Failed", "We could not verify your payment. Reference: " + tx.reference);
+          alert("Payment could not be verified. Reference: " + tx.reference);
         }
       } catch (e) {
-        addNotification("Payment Verification Issue", "Your payment was received but verification failed. Reference: " + tx.reference);
-        alert("Your payment was received, but we could not add your Coins automatically. Please contact support with reference: " + tx.reference);
-      } finally { if (payButton) payButton.disabled = false; }
+        addNotification("Payment Verification Issue", "Payment received but verification failed. Reference: " + tx.reference);
+        alert("Payment received, but Coins could not be added automatically. Contact support with reference: " + tx.reference);
+      }
     },
     onCancel: function () {
       addNotification("Payment Cancelled", "Your payment was cancelled. No Coins were added.");
       alert("Payment cancelled. No Coins were added.");
-      if (payButton) payButton.disabled = false;
     }
   });
 }
