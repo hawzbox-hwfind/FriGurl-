@@ -55,7 +55,7 @@
         <div class="gender-opt" id="gender-other" onclick="selectGender('other')"><b style="font-size:13px">Other</b><small style="display:block;font-size:11px;opacity:.7">Prefer not to say</small></div>
       </div>
       <p class="label">Your Age - Must be 18+</p><input id="onAge" type="number" min="18" max="80" class="input" style="background:#222" placeholder="Enter your age e.g. 22">
-      <p class="label">Your Country</p><select id="onCountry" class="input" style="background:#222"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Other</option></select>
+      <p class="label">Your Country</p><select id="onCountry" class="input" style="background:#222"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Ethiopia</option><option>Egypt</option><option>Morocco</option><option>Uganda</option><option>Tanzania</option><option>Zambia</option><option>Zimbabwe</option><option>Senegal</option><option>Ivory Coast</option><option>Angola</option><option>Rwanda</option><option>Botswana</option><option>Namibia</option><option>Algeria</option><option>Tunisia</option><option>Mali</option><option>DR Congo</option><option>Congo</option><option>Gabon</option><option>Benin</option><option>Togo</option><option>Sierra Leone</option><option>Liberia</option><option>Guinea</option><option>Burkina Faso</option><option>Niger</option><option>Chad</option><option>Sudan</option><option>South Sudan</option><option>Somalia</option><option>Eritrea</option><option>Djibouti</option><option>Burundi</option><option>Malawi</option><option>Mozambique</option><option>Madagascar</option><option>Mauritius</option><option>Seychelles</option><option>Cape Verde</option><option>Gambia</option><option>Guinea-Bissau</option><option>Equatorial Guinea</option><option>Central African Republic</option><option>Libya</option><option>Other</option></select>
     </div>
     <div class="card" style="margin-top:12px"><h3 style="font-size:15px">Show Me</h3><p style="font-size:12px;opacity:.7">Who do you want to see on Home and Random Match?</p>
       <div class="pref-grid">
@@ -101,7 +101,7 @@
       <button class="ctrl" onclick="switchLiveCamera()" title="Flip">🔄</button>
       <button class="ctrl red" onclick="endLiveBroadcast()" style="width:64px">End</button>
     </div>
-    <p style="text-align:center;font-size:12px;opacity:.7;margin-top:8px">Gifts you receive become Diamonds. <span id="liveDiamondCount">0</span> Diamonds earned this live.</p>
+    <p style="text-align:center;font-size:12px;opacity:.7;margin-top:8px">Gifts you receive become Coins. <span id="liveDiamondCount">0</span> Coins earned this live.</p>
     <button class="btn btn-gradient" style="margin-top:8px" onclick="startLiveBroadcast()">Start Live</button>
   </div>
 </div>
@@ -122,7 +122,7 @@
   <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#0a0a0a"><button onclick="goBackToHome()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:22px">←</button><div style="display:flex;gap:10px;align-items:center"><button id="followBtn" class="btn btn-small btn-outline" onclick="toggleFollow()" style="border-radius:999px">+ Follow</button><button style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer" onclick="openInfo('terms')">...</button></div></div>
   <div style="flex:1;overflow-y:auto;background:#0a0a0a">
     <div class="profile-hero"><div class="profile-avatar"><img id="upAvatar" src=""></div><div style="display:flex;align-items:center;gap:8px;margin-top:12px"><h2 id="upName" style="font-size:22px">Name</h2><span class="age-badge" id="upAgeBadge">26</span></div><p style="font-size:13px;opacity:.8;margin-top:6px;line-height:1.7">Location: <span id="upIP">Asaba, Nigeria</span><br>Hometown: <span id="upHometown">Lagos</span><br>ID: <span id="upID">23116560</span></p></div>
-    <div style="padding:14px"><div style="display:flex;gap:20px;border-bottom:1px solid #222;padding-bottom:10px"><b style="border-bottom:3px solid #FF2E9A;padding-bottom:8px">Profile</b><span style="opacity:.6">Honor</span></div><h3 style="font-size:16px;margin:14px 0 10px">Personal details</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div class="detail-pill"><span id="upHeight">163cm</span></div><div class="detail-pill"><span id="upWeight">65-70KG</span></div><div class="detail-pill"><span id="upJob">Business Management</span></div></div><div id="upTraits" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-gradient" onclick="sayHiFromProfile()">Say Hi</button><button class="btn btn-pink" onclick="videoFromProfile()">Video Call</button></div><button class="btn btn-outline" style="margin-top:10px" onclick="watchLiveFromProfile()">▶ Watch Live</button></div>
+    <div style="padding:14px"><div style="display:flex;gap:20px;border-bottom:1px solid #222;padding-bottom:10px"><b style="border-bottom:3px solid #FF2E9A;padding-bottom:8px">Profile</b><span style="opacity:.6">Honor</span></div><h3 style="font-size:16px;margin:14px 0 10px">Personal details</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div class="detail-pill"><span id="upHeight">163cm</span></div><div class="detail-pill"><span id="upWeight">65-70KG</span></div><div class="detail-pill"><span id="upJob">Business Management</span></div></div><div id="upTraits" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-gradient" onclick="sayHiFromProfile()">Say Hi</button><button class="btn btn-pink" onclick="videoFromProfile()">Video Call</button></div><button id="watchLiveBtn" class="btn btn-outline" style="margin-top:10px" onclick="watchLiveFromProfile()">▶ Watch Live</button></div>
   </div>
 </div>
 <div id="chats" class="screen">
@@ -144,7 +144,7 @@
 <div id="wallet" class="screen">
   <div class="header"><b style="font-size:15px">My Wallet</b><div style="flex:1"></div><button class="btn btn-small btn-outline" onclick="goTo('home')" style="width:auto">Close</button></div>
   <div style="padding:14px;overflow-y:auto;flex:1;background:#0a0a0a">
-    <div class="card" style="text-align:center;background:#ff2e7a"><h2 style="font-size:20px"><span id="walletCoins">250</span> Coins</h2><p style="font-size:12.5px"><span id="walletDiamonds">0</span> Diamonds &bull; 1 Minute Video = 10 Coins</p><p id="freeVideoLabel" style="font-size:12px;margin-top:6px;display:none;background:rgba(0,0,0,.25);padding:6px 10px;border-radius:999px">You have <span id="freeVideoSeconds">0</span> sec Free Video</p></div>
+    <div class="card" style="text-align:center;background:#ff2e7a"><h2 style="font-size:20px"><span id="walletCoins">250</span> Coins</h2><p style="font-size:12.5px">1 Minute Video = 10 Coins</p><p id="freeVideoLabel" style="font-size:12px;margin-top:6px;display:none;background:rgba(0,0,0,.25);padding:6px 10px;border-radius:999px">You have <span id="freeVideoSeconds">0</span> sec Free Video</p></div>
     <h3 style="margin:14px 0 9px;font-size:15px">Top Up Coins</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
       <button type="button" class="coin-card" onclick="buyCoins(200,500)"><b>200 Coins</b><br>NGN 500<br><small>+ 1 Spin Chance</small></button>
@@ -152,6 +152,7 @@
       <button type="button" class="coin-card" onclick="buyCoins(1000,2000)"><b>1,000 Coins</b><br>NGN 2,000<br><small>+ 1 Spin Chance</small></button>
       <button type="button" class="coin-card" onclick="buyCoins(2500,5000)"><b>2,500 Coins</b><br>NGN 5,000<br><small>+ 1 Spin Chance</small></button>
       <button type="button" class="coin-card" onclick="buyCoins(5000,9000)"><b>5,000 Coins</b><br>NGN 9,000<br><small>+ 1 Spin Chance</small></button>
+      <button type="button" class="coin-card" onclick="buyCoins(10000,15000)"><b>10,000 Coins</b><br>NGN 15,000<br><small>+ 1 Spin Chance</small></button>
     </div>
     <div class="card" style="margin-top:12px"><h3 style="font-size:15px">Daily Lucky Draw</h3><p style="font-size:12px;opacity:.7;margin-top:4px">Spin chances are earned only when you buy Coins.</p><button class="btn btn-pink" style="margin-top:10px" onclick="openSpinWheel()">Open Spin Wheel</button><p style="font-size:12px;text-align:center;opacity:.7;margin-top:8px">Spin chances: <span id="luckyChances">0</span></p><p id="luckyMsg" style="font-size:12px;text-align:center;margin-top:4px;min-height:14px"></p></div>
   </div>
@@ -161,14 +162,14 @@
   <div style="flex:1;overflow-y:auto;background:#0a0a0a;padding:16px;text-align:center">
     <p style="font-size:13px;opacity:.75">Spin to win Free Coins or Free Video.<br>You earn 1 chance for every Coins purchase.</p>
     <div class="wheel-wrap-new"><div id="spinWheelCircle" class="wheel-circle-new">
-      <div class="w-seg w1"><span>10<br>Coins</span></div>
-      <div class="w-seg w2"><span>20<br>Coins</span></div>
-      <div class="w-seg w3"><span>50<br>Coins</span></div>
-      <div class="w-seg w4"><span>30s<br>Free Video</span></div>
-      <div class="w-seg w5"><span>5<br>Coins</span></div>
-      <div class="w-seg w6"><span>Thanks<br>for playing</span></div>
-      <div class="w-seg w7"><span>10<br>Coins</span></div>
-      <div class="w-seg w8"><span>20<br>Coins</span></div>
+      <div class="wheel-label" style="--r:0deg"><span>10<br>Coins</span></div>
+      <div class="wheel-label" style="--r:45deg"><span>20<br>Coins</span></div>
+      <div class="wheel-label" style="--r:90deg"><span>50<br>Coins</span></div>
+      <div class="wheel-label" style="--r:135deg"><span>30s<br>Free Video</span></div>
+      <div class="wheel-label" style="--r:180deg"><span>5<br>Coins</span></div>
+      <div class="wheel-label" style="--r:225deg"><span>Thanks<br>for playing</span></div>
+      <div class="wheel-label" style="--r:270deg"><span>10<br>Coins</span></div>
+      <div class="wheel-label" style="--r:315deg"><span>20<br>Coins</span></div>
       <div class="wheel-center-new"><span>SPIN</span></div>
     </div><div class="wheel-arrow">▼</div></div>
     <button id="spinBtn" class="btn btn-gradient" onclick="doSpin()" style="margin-top:10px">Spin Now</button>
@@ -201,27 +202,27 @@
 </div>
 <div id="supportScreen" class="screen">
   <div class="header"><button onclick="goTo('profile')" style="background:none;border:none;color:#fff;cursor:pointer;font-size:20px">←</button><b>Customer Service</b><div style="flex:1"></div><button onclick="goTo('profile')" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
-  <div style="flex:1;overflow-y:auto;background:#fff;color:#111;padding:16px">
-    <div style="display:flex;gap:12px;align-items:flex-start;background:#f8f8f8;border-radius:18px;padding:14px">
-      <div style="width:44px;height:44px;border-radius:50%;background:#E0F2FF;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🎧</div>
-      <p style="font-size:14.5px;line-height:1.6">Hello, thank you for using our service! Please select one of the common issue categories below to find a solution. If your issue is still not resolved or you need assistance from a customer service representative, please fill in the relevant information in the form that appears next.</p>
+  <div style="flex:1;overflow-y:auto;background:#0a0a0a;color:#fff;padding:16px">
+    <div style="display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#1a0f1e,#2a0a1e);border:1px solid #FF2E9A;border-radius:18px;padding:14px">
+      <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FF2E9A,#FF8A00);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🎧</div>
+      <p style="font-size:14.5px;line-height:1.6;color:#fff">Hello, thank you for using our service! Please select one of the common issue categories below to find a solution. If your issue is still not resolved or you need assistance from a customer service representative, please fill in the relevant information in the form that appears next.</p>
     </div>
     <div id="supportCategories" style="margin-top:14px">
       <div class="support-cat" onclick="selectSupportCat('Payment not received')">• Payment not received</div>
-      <div class="support-cat" onclick="selectSupportCat('Cannot purchase diamonds/coins')">• Cannot purchase diamonds/coins</div>
+      <div class="support-cat" onclick="selectSupportCat('Cannot purchase coins')">• Cannot purchase coins</div>
       <div class="support-cat" onclick="selectSupportCat('Technical support (video or message issues, etc.)')">• Technical support (video or message issues, etc.)</div>
       <div class="support-cat" onclick="selectSupportCat('I have a suggestion')">• I have a suggestion</div>
       <div class="support-cat" onclick="selectSupportCat('Be agency/agent')">• Be agency/agent</div>
     </div>
     <div id="supportForm" style="display:none;margin-top:16px">
-      <p style="font-size:14px;font-weight:700" id="supportCatLabel">Category</p>
-      <textarea id="supportMsgInput" class="input" style="background:#f5f5f5;color:#111;border:1px solid #ddd;min-height:110px" placeholder="Describe your issue in detail..."></textarea>
-      <p id="supportMsg" style="font-size:12px;color:#FF2E9A;text-align:center;min-height:14px"></p>
+      <p style="font-size:14px;font-weight:700;color:#fff" id="supportCatLabel">Category</p>
+      <textarea id="supportMsgInput" class="input" style="background:#1a1a1a;color:#fff;border:1px solid rgba(255,255,255,.25);min-height:110px" placeholder="Describe your issue in detail..."></textarea>
+      <p id="supportMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
       <button class="btn btn-gradient" onclick="submitSupportTicket()">Send to Customer Service</button>
-      <button class="btn btn-outline" style="color:#111;border-color:#ddd;margin-top:10px" onclick="backToSupportCats()">← Back to categories</button>
+      <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3);margin-top:10px" onclick="backToSupportCats()">← Back to categories</button>
     </div>
     <div id="supportHistory" style="margin-top:18px"></div>
-    <p style="font-size:11px;opacity:.5;text-align:center;margin-top:14px" id="supportTimeLabel"></p>
+    <p style="font-size:11px;opacity:.5;text-align:center;margin-top:14px;color:#fff" id="supportTimeLabel"></p>
   </div>
 </div>
 <div id="editProfile" class="screen">
@@ -232,7 +233,7 @@
       <p class="label">Age</p><input id="editAge" type="number" min="18" max="80" class="input" placeholder="Your Age">
       <p class="label">Gender</p><select id="editGender" class="input"><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select>
       <p class="label">Show Me</p><select id="editPref" class="input"><option value="women">Women</option><option value="men">Men</option><option value="everyone">Everyone</option></select>
-      <p class="label">Country</p><select id="editCountry" class="input"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Other</option></select>
+      <p class="label">Country</p><select id="editCountry" class="input"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Ethiopia</option><option>Egypt</option><option>Morocco</option><option>Uganda</option><option>Tanzania</option><option>Zambia</option><option>Zimbabwe</option><option>Senegal</option><option>Ivory Coast</option><option>Angola</option><option>Rwanda</option><option>Botswana</option><option>Namibia</option><option>Algeria</option><option>Tunisia</option><option>Mali</option><option>DR Congo</option><option>Congo</option><option>Gabon</option><option>Benin</option><option>Togo</option><option>Sierra Leone</option><option>Liberia</option><option>Guinea</option><option>Burkina Faso</option><option>Niger</option><option>Chad</option><option>Sudan</option><option>South Sudan</option><option>Somalia</option><option>Eritrea</option><option>Djibouti</option><option>Burundi</option><option>Malawi</option><option>Mozambique</option><option>Madagascar</option><option>Mauritius</option><option>Seychelles</option><option>Cape Verde</option><option>Gambia</option><option>Guinea-Bissau</option><option>Equatorial Guinea</option><option>Central African Republic</option><option>Libya</option><option>Other</option></select>
       <p class="label">Bio</p><input id="editBio" class="input" placeholder="Tell people about you...">
       <p id="profileMsg" style="font-size:12px;color:#FF2E9A;text-align:center;min-height:14px"></p>
       <button class="btn btn-gradient" onclick="saveProfile()">Save Profile</button>
@@ -263,7 +264,7 @@
       <p class="label">Name</p><input id="hostName" class="input" placeholder="Your Name">
       <p class="label">Gender</p><select id="hostGender" class="input"><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select>
       <p class="label">Age</p><input id="hostAge" type="number" min="18" max="80" class="input" placeholder="Age">
-      <p class="label">Country</p><select id="hostCountry" class="input"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Other</option></select>
+      <p class="label">Country</p><select id="hostCountry" class="input"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Ethiopia</option><option>Egypt</option><option>Morocco</option><option>Uganda</option><option>Tanzania</option><option>Zambia</option><option>Zimbabwe</option><option>Senegal</option><option>Ivory Coast</option><option>Angola</option><option>Rwanda</option><option>Botswana</option><option>Namibia</option><option>Algeria</option><option>Tunisia</option><option>Mali</option><option>DR Congo</option><option>Congo</option><option>Gabon</option><option>Benin</option><option>Togo</option><option>Sierra Leone</option><option>Liberia</option><option>Guinea</option><option>Burkina Faso</option><option>Niger</option><option>Chad</option><option>Sudan</option><option>South Sudan</option><option>Somalia</option><option>Eritrea</option><option>Djibouti</option><option>Burundi</option><option>Malawi</option><option>Mozambique</option><option>Madagascar</option><option>Mauritius</option><option>Seychelles</option><option>Cape Verde</option><option>Gambia</option><option>Guinea-Bissau</option><option>Equatorial Guinea</option><option>Central African Republic</option><option>Libya</option><option>Other</option></select>
       <p class="label">Hometown / City</p><input id="hostHometown" class="input" placeholder="City">
       <p class="label">Height</p><input id="hostHeight" class="input" placeholder="e.g. 163cm">
       <p class="label">Weight</p><input id="hostWeight" class="input" placeholder="e.g. 65-70KG">
@@ -275,16 +276,60 @@
     </div>
   </div>
 </div>
-<div id="regionModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Choose Region</h3><button class="btn btn-small btn-outline" onclick="closeModal('regionModal')" style="width:auto">Close</button></div>
+<div id="regionModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:18px">Choose Region</h3><button class="btn btn-small btn-outline" onclick="closeModal('regionModal')" style="width:auto;font-size:12px;padding:7px 12px">Close</button></div>
 <p style="font-size:12px;opacity:.7;margin-top:8px">Country</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-<button class="btn btn-small btn-outline" onclick="setRegionFilter('')" style="width:auto">🌍 Africa — All</button>
-<button class="btn btn-small btn-outline" onclick="setRegionFilter('Nigeria')" style="width:auto">🇳🇬 Nigeria</button>
-<button class="btn btn-small btn-outline" onclick="setRegionFilter('Ghana')" style="width:auto">🇬🇭 Ghana</button>
-<button class="btn btn-small btn-outline" onclick="setRegionFilter('Kenya')" style="width:auto">🇰🇪 Kenya</button>
-<button class="btn btn-small btn-outline" onclick="setRegionFilter('South Africa')" style="width:auto">🇿🇦 South Africa</button>
-<button class="btn btn-small btn-outline" onclick="setRegionFilter('Cameroon')" style="width:auto">🇨🇲 Cameroon</button>
-<button class="btn btn-small btn-outline" onclick="setRegionFilter('Other')" style="width:auto">🌍 Other</button>
+<div class="region-grid">
+<button class="region-btn" onclick="setRegionFilter('')">🌍 Africa — All</button>
+<button class="region-btn" onclick="setRegionFilter('Nigeria')">🇳🇬 Nigeria</button>
+<button class="region-btn" onclick="setRegionFilter('Ghana')">🇬🇭 Ghana</button>
+<button class="region-btn" onclick="setRegionFilter('Kenya')">🇰🇪 Kenya</button>
+<button class="region-btn" onclick="setRegionFilter('South Africa')">🇿🇦 S. Africa</button>
+<button class="region-btn" onclick="setRegionFilter('Cameroon')">🇨🇲 Cameroon</button>
+<button class="region-btn" onclick="setRegionFilter('Ethiopia')">🇪🇹 Ethiopia</button>
+<button class="region-btn" onclick="setRegionFilter('Egypt')">🇪🇬 Egypt</button>
+<button class="region-btn" onclick="setRegionFilter('Morocco')">🇲🇦 Morocco</button>
+<button class="region-btn" onclick="setRegionFilter('Uganda')">🇺🇬 Uganda</button>
+<button class="region-btn" onclick="setRegionFilter('Tanzania')">🇹🇿 Tanzania</button>
+<button class="region-btn" onclick="setRegionFilter('Zambia')">🇿🇲 Zambia</button>
+<button class="region-btn" onclick="setRegionFilter('Zimbabwe')">🇿🇼 Zimbabwe</button>
+<button class="region-btn" onclick="setRegionFilter('Senegal')">🇸🇳 Senegal</button>
+<button class="region-btn" onclick="setRegionFilter('Ivory Coast')">🇨🇮 Ivory Coast</button>
+<button class="region-btn" onclick="setRegionFilter('Angola')">🇦🇴 Angola</button>
+<button class="region-btn" onclick="setRegionFilter('Rwanda')">🇷🇼 Rwanda</button>
+<button class="region-btn" onclick="setRegionFilter('Botswana')">🇧🇼 Botswana</button>
+<button class="region-btn" onclick="setRegionFilter('Namibia')">🇳🇦 Namibia</button>
+<button class="region-btn" onclick="setRegionFilter('Algeria')">🇩🇿 Algeria</button>
+<button class="region-btn" onclick="setRegionFilter('Tunisia')">🇹🇳 Tunisia</button>
+<button class="region-btn" onclick="setRegionFilter('Mali')">🇲🇱 Mali</button>
+<button class="region-btn" onclick="setRegionFilter('DR Congo')">🇨🇩 DR Congo</button>
+<button class="region-btn" onclick="setRegionFilter('Congo')">🇨🇬 Congo</button>
+<button class="region-btn" onclick="setRegionFilter('Gabon')">🇬🇦 Gabon</button>
+<button class="region-btn" onclick="setRegionFilter('Benin')">🇧🇯 Benin</button>
+<button class="region-btn" onclick="setRegionFilter('Togo')">🇹🇬 Togo</button>
+<button class="region-btn" onclick="setRegionFilter('Sierra Leone')">🇸🇱 Sierra Leone</button>
+<button class="region-btn" onclick="setRegionFilter('Liberia')">🇱🇷 Liberia</button>
+<button class="region-btn" onclick="setRegionFilter('Guinea')">🇬🇳 Guinea</button>
+<button class="region-btn" onclick="setRegionFilter('Burkina Faso')">🇧🇫 Burkina Faso</button>
+<button class="region-btn" onclick="setRegionFilter('Niger')">🇳🇪 Niger</button>
+<button class="region-btn" onclick="setRegionFilter('Chad')">🇹🇩 Chad</button>
+<button class="region-btn" onclick="setRegionFilter('Sudan')">🇸🇩 Sudan</button>
+<button class="region-btn" onclick="setRegionFilter('South Sudan')">🇸🇸 S. Sudan</button>
+<button class="region-btn" onclick="setRegionFilter('Somalia')">🇸🇴 Somalia</button>
+<button class="region-btn" onclick="setRegionFilter('Eritrea')">🇪🇷 Eritrea</button>
+<button class="region-btn" onclick="setRegionFilter('Djibouti')">🇩🇯 Djibouti</button>
+<button class="region-btn" onclick="setRegionFilter('Burundi')">🇧🇮 Burundi</button>
+<button class="region-btn" onclick="setRegionFilter('Malawi')">🇲🇼 Malawi</button>
+<button class="region-btn" onclick="setRegionFilter('Mozambique')">🇲🇿 Mozambique</button>
+<button class="region-btn" onclick="setRegionFilter('Madagascar')">🇲🇬 Madagascar</button>
+<button class="region-btn" onclick="setRegionFilter('Mauritius')">🇲🇺 Mauritius</button>
+<button class="region-btn" onclick="setRegionFilter('Seychelles')">🇸🇨 Seychelles</button>
+<button class="region-btn" onclick="setRegionFilter('Cape Verde')">🇨🇻 Cape Verde</button>
+<button class="region-btn" onclick="setRegionFilter('Gambia')">🇬🇲 Gambia</button>
+<button class="region-btn" onclick="setRegionFilter('Guinea-Bissau')">🇬🇼 Guinea-Bissau</button>
+<button class="region-btn" onclick="setRegionFilter('Equatorial Guinea')">🇬🇶 Eq. Guinea</button>
+<button class="region-btn" onclick="setRegionFilter('Central African Republic')">🇨🇫 CAR</button>
+<button class="region-btn" onclick="setRegionFilter('Libya')">🇱🇾 Libya</button>
+<button class="region-btn" onclick="setRegionFilter('Other')">🌍 Other</button>
 </div></div></div>
 <div id="infoModal" class="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="infoTitle">Terms</h3><button class="btn btn-small btn-outline" onclick="closeModal('infoModal')" style="width:auto">Close</button></div><div id="infoBody" style="font-size:13.5px;line-height:1.7;opacity:.9;margin-top:12px;white-space:pre-line"></div><button class="btn btn-gradient" style="margin-top:16px" onclick="closeModal('infoModal')">I Understand • Continue</button></div></div>
 <div id="chatModal" class="modal"><div class="sheet"><h3>Quick Message</h3><div id="chatModalMessages" style="max-height:200px;overflow-y:auto;margin:10px 0"></div><div style="display:flex;gap:8px"><input id="chatModalInput" class="input" style="margin:0" placeholder="Type a message..."><button class="btn btn-pink" style="width:72px" onclick="sendModalMessage()">Send</button></div><button class="btn btn-outline" style="margin-top:10px" onclick="closeModal('chatModal')">Close</button></div></div>
