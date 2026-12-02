@@ -5,10 +5,11 @@ async function getLiveKitToken(room, username){
   if(!data.token) throw new Error(data.error || 'No token');
   return data;
 }
-let currentUser=null, allHosts=[], filteredHosts=[], currentHost=null, followingIds=[], chatListData=[], callInterval=null, callSeconds=0, localStream=null, isMuted=false, isCamOff=false, homeTab='hot', selGender='', selPref='women', prefFilter='women', viewingHost=null;
-let chatChannel=null, supabaseClient=null, selectedCountry='', hostPhotoDataUrl='', isSpinning=false;
-let liveRoom=null, liveInterval=null, liveSeconds=0, liveDiamonds=0, isLiveBroadcasting=false, watchingHost=null, watchRoom=null;
+let currentUser=null, allHosts=[], filteredHosts=[], currentHost=null, followingIds=[], chatListData=[], callInterval=null, callSeconds=0, isMuted=false, isCamOff=false, homeTab='hot', selGender='', selPref='women', prefFilter='women', viewingHost=null;
+let supabaseClient=null, selectedCountry='', hostPhotoDataUrl='', isSpinning=false;
+let liveRoom=null, liveInterval=null, liveSeconds=0, liveCoinsEarned=0, isLiveBroadcasting=false, watchingHost=null, watchRoom=null;
 let selectedSupportCat='';
+const COINS_PER_MINUTE = 200;
 try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ console.log(e); }
 const COUNTRY_FLAGS = { 'Nigeria':'🇳🇬','Ghana':'🇬🇭','Kenya':'🇰🇪','South Africa':'🇿🇦','Cameroon':'🇨🇲','Other':'🌍','': '🌍' };
 function countryFlag(c){ return COUNTRY_FLAGS[c] || '🌍'; }
@@ -22,7 +23,7 @@ function showScreen(id){
   if(id==='chats') renderChatList();
   if(id==='notifications') renderNotifications();
   if(id==='live') renderLive();
-  if(id==='spinWheel') refreshSpinUI();
+  if(id==='spinWheel'){ refreshSpinUI(); buildSpinWheel(); }
   if(id==='wallet') refreshSpinUI();
 }
 function goTo(id){
@@ -32,7 +33,7 @@ function goTo(id){
   var map={home:'nav-home',chats:'nav-chats',profile:'nav-profile',wallet:'nav-profile',notifications:'nav-chats',spinWheel:'nav-profile',editProfile:'nav-profile',hostRegister:'nav-profile',supportScreen:'nav-profile'};
   var nid=map[id]; if(nid){ var e=document.getElementById(nid); if(e) e.classList.add('active'); }
 }
-function goToLive(){ homeTab='live'; showScreen('live'); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); var e=document.getElementById('nav-live'); if(e) e.classList.add('active'); renderLive(); }
+function goToLive(){ showScreen('live'); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); var e=document.getElementById('nav-live'); if(e) e.classList.add('active'); renderLive(); }
 function goBackToHome(){ setHomeTab('hot', document.getElementById('tabHomeBtn')); goTo('home'); filterHosts(); }
 function closeModal(id){ var m=document.getElementById(id); if(m) m.classList.remove('open'); }
 function openRegionSheet(){ document.getElementById('regionModal').classList.add('open'); }
@@ -45,7 +46,7 @@ function setRegionFilter(c){
 }
 function openInfo(type){
   var t=document.getElementById('infoTitle'), b=document.getElementById('infoBody');
-  if(type==='terms'){ t.innerText='Terms & Conditions'; b.innerText='Welcome to FriGurl.\n\n1. You must be 18 years or older.\n2. Please be kind and respectful. Harassment is not allowed.\n3. Sexual content and nudity are not allowed.\n4. Only real profiles are allowed.\n5. Coins are used for gifts and video calls.'; }
+  if(type==='terms'){ t.innerText='Terms & Conditions'; b.innerText='Welcome to FriGurl.\n\n1. You must be 18 years or older.\n2. Please be kind and respectful. Harassment is not allowed.\n3. Sexual content and nudity are not allowed.\n4. Only real profiles are allowed.\n5. Coins are used for gifts and video calls. 200 Coins = 1 minute video call. Chat is FREE.'; }
   else { t.innerText='Privacy Policy'; b.innerText='Your privacy matters.\n\n1. We only collect the name and contact details you provide.\n2. Video calls are private and are not recorded.\n3. Please never share your password.\n4. We do not sell your data.'; }
   document.getElementById('infoModal').classList.add('open');
 }
@@ -68,10 +69,9 @@ function setHomeTab(tab, el){
   document.querySelectorAll('.home-tab').forEach(t=>t.classList.remove('active'));
   if(el) el.classList.add('active');
   else { var h=document.getElementById('tabHomeBtn'); var f=document.getElementById('tabFollowingBtn'); if(tab==='following'&&f) f.classList.add('active'); if(tab==='hot'&&h) h.classList.add('active'); }
-  var liveEl=document.getElementById('live'); if(liveEl&&liveEl.classList.contains('active')) showScreen('home');
   filterHosts();
 }
-function showInvite(){ alert("Your invitation code: FRIGURL-" + (currentUser?.id||'').toString().slice(-6).toUpperCase() + "\nShare it and earn Diamonds when friends join."); }
+function showInvite(){ alert("Your invitation code: FRIGURL-" + (currentUser?.id||'').toString().slice(-6).toUpperCase() + "\nShare it and earn Coins when friends join."); }
 function showCallRecord(){ alert("Call record: " + (callSeconds ? Math.floor(callSeconds/60)+" minutes total this session" : "No calls yet. Start a Random Match.")); }
 function showMyStories(){ alert("My stories: No stories yet. Post from your Host Profile."); }
 function getNotifications(){ try{ return JSON.parse(localStorage.getItem('frigurl_notifications')||'[]'); }catch(e){ return []; } }
@@ -94,7 +94,6 @@ function subscribeRealtime(){
     if(String(m.receiver_id)===String(currentUser.id) || String(m.sender_id)===String(currentUser.id)){ buildChatList(); if(currentHost && String(m.sender_id)===String(currentHost.id)){ addMessageToUI(m.text,false); } }
   }).subscribe();
 }
-// Customer Service - real screen
 function openSupportChat(){ openSupportScreen(); }
 function openSupportScreen(){
   showScreen('supportScreen');
@@ -117,11 +116,10 @@ async function submitSupportTicket(){
 async function renderSupportHistory(){
   var el=document.getElementById('supportHistory'); if(!el) return;
   try{ var {data}=await supabaseClient.from('support_tickets').select('*').eq('user_id', String(currentUser.id)).order('created_at',{ascending:false}).limit(5);
-    if(data && data.length) el.innerHTML='<h3 style="font-size:14px;margin-bottom:8px;color:#111">Your recent tickets</h3>'+data.map(t=>`<div style="background:#f8f8f8;border-radius:12px;padding:12px;margin-bottom:8px"><b style="font-size:13px">${t.category}</b><p style="font-size:13px;margin-top:4px">${t.message}</p><p style="font-size:11px;opacity:.5;margin-top:4px">${t.status} • ${new Date(t.created_at).toLocaleString()}</p></div>`).join('');
+    if(data && data.length) el.innerHTML='<h3 style="font-size:14px;margin-bottom:8px;color:#fff">Your recent tickets</h3>'+data.map(t=>`<div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;margin-bottom:8px"><b style="font-size:13px;color:#fff">${t.category}</b><p style="font-size:13px;margin-top:4px;color:#ddd">${t.message}</p><p style="font-size:11px;opacity:.5;margin-top:4px;color:#aaa">${t.status} • ${new Date(t.created_at).toLocaleString()}</p></div>`).join('');
     else el.innerHTML='';
   }catch(e){}
 }
-// GO LIVE - professional flow
 function onGoLiveTapped(){
   if(!currentUser){ alert("Please log in first."); showScreen('login'); return; }
   if(!currentUser.is_host){
@@ -157,7 +155,7 @@ async function startLiveBroadcast(){
     for(const pub of liveRoom.localParticipant.videoTrackPublications.values()){ if(pub.track&&el) pub.track.attach(el); }
     var ph=document.getElementById('livePreviewPlaceholder'); if(ph) ph.style.display='none';
   }catch(e){ alert("Could not start camera. "+e.message+" — you are still listed as live."); }
-  isLiveBroadcasting=true; liveSeconds=0; liveDiamonds=0;
+  isLiveBroadcasting=true; liveSeconds=0; liveCoinsEarned=0;
   try{
     await supabaseClient.from('live_sessions').upsert([{host_id:String(currentUser.id), host_name:currentUser.name, host_avatar:currentUser.avatar||'', country:currentUser.country||'Nigeria', title:title, viewers:1, is_live:true, room_name:roomName}], {onConflict:'host_id'});
     await supabaseClient.from('profiles').update({is_live:true, is_online:true}).eq('id', currentUser.id);
@@ -170,7 +168,7 @@ async function startLiveBroadcast(){
     var t=document.getElementById('liveStudioTimer'); if(t) t.innerText=m+":"+s;
   },1000);
   supabaseClient.channel('live-chat-host').on('postgres_changes',{event:'INSERT',schema:'public',table:'live_chat'},(p)=>{ var c=p.payload?.new||p.new; if(c && String(c.host_id)===String(currentUser.id)){ var box=document.getElementById('liveStudioChat'); if(box) box.innerHTML+=`<div style="background:rgba(0,0,0,.6);padding:8px 12px;border-radius:12px;font-size:13px"><b>${c.sender_name}:</b> ${c.text}</div>`; } }).subscribe();
-  supabaseClient.channel('live-gift-host').on('postgres_changes',{event:'INSERT',schema:'public',table:'live_gifts'},(p)=>{ var g=p.payload?.new||p.new; if(g && String(g.host_id)===String(currentUser.id)){ liveDiamonds+=g.amount; var d=document.getElementById('liveDiamondCount'); if(d) d.innerText=liveDiamonds; var f=document.getElementById('liveGiftFeed'); if(f) f.innerHTML+=`<div style="background:#FF2E9A;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700">🎁 ${g.sender_name} sent ${g.amount} Coins</div>`; } }).subscribe();
+  supabaseClient.channel('live-gift-host').on('postgres_changes',{event:'INSERT',schema:'public',table:'live_gifts'},(p)=>{ var g=p.payload?.new||p.new; if(g && String(g.host_id)===String(currentUser.id)){ liveCoinsEarned+=g.amount; var d=document.getElementById('liveDiamondCount'); if(d) d.innerText=liveCoinsEarned; var f=document.getElementById('liveGiftFeed'); if(f) f.innerHTML+=`<div style="background:#FF2E9A;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700">🎁 ${g.sender_name} sent ${g.amount} Coins</div>`; } }).subscribe();
   alert("You are LIVE! 🎉 Your broadcast is now in the Live page.");
 }
 function toggleLiveMute(){ if(!liveRoom) return; liveRoom.localParticipant.audioTrackPublications.forEach(p=>{ if(p.track){ if(p.track.isMuted) p.track.unmute(); else p.track.mute(); } }); }
@@ -181,8 +179,9 @@ async function endLiveBroadcast(){
   if(liveRoom){ try{ liveRoom.disconnect(); }catch(e){} liveRoom=null; }
   isLiveBroadcasting=false;
   try{ await supabaseClient.from('live_sessions').update({is_live:false}).eq('host_id', String(currentUser.id)); await supabaseClient.from('profiles').update({is_live:false}).eq('id', currentUser.id); }catch(e){}
-  if(currentUser && liveDiamonds>0) await updateDiamonds((currentUser.diamonds||0)+liveDiamonds);
-  liveSeconds=0; liveDiamonds=0; goToLive();
+  if(currentUser && liveCoinsEarned>0) await updateCoins((currentUser.coins||0)+liveCoinsEarned, "Live gifts earned");
+  if(currentUser && liveCoinsEarned>0) addNotification("Live Ended", "You earned "+liveCoinsEarned+" Coins from gifts in your live.");
+  liveSeconds=0; liveCoinsEarned=0; goToLive();
 }
 function watchLiveFromProfile(){ if(viewingHost) joinLiveBroadcast(viewingHost); }
 async function joinLiveBroadcast(host){
@@ -226,14 +225,20 @@ function persistHostToLocal(host){
     localStorage.setItem('frigurl_hosts', JSON.stringify(list));
   }catch(e){}
 }
+function ensureWelcomeCoins(){
+  if(currentUser && (currentUser.coins==null || currentUser.coins===undefined)){
+    currentUser.coins=250; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI();
+  }
+}
 async function saveOnboarding(){
   var age=parseInt(document.getElementById('onAge').value||'0'); var country=document.getElementById('onCountry').value;
   if(!selGender){ document.getElementById('onboardMsg').innerText="Please select who you are - Female, Male or Other."; return; }
   if(!age||age<18){ document.getElementById('onboardMsg').innerText="You must be 18 or older to use FriGurl."; return; }
   currentUser.gender=selGender; currentUser.age=age; currentUser.country=country; currentUser.preference=selPref; prefFilter=selPref;
+  if(currentUser.coins==null) currentUser.coins=250;
   localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI();
   try{ if(!String(currentUser.id).startsWith('guest_')) await supabaseClient.from('profiles').update({gender:selGender,age:age,country:country,preference:selPref}).eq('id',currentUser.id); }catch(e){}
-  addNotification("Welcome to FriGurl", "Welcome, "+currentUser.name+". Your account is ready.");
+  addNotification("Welcome to FriGurl", "Welcome, "+currentUser.name+". You have 250 Coins free. 200 Coins = 1 minute video. Chat is FREE.");
   goTo('home'); await loadHosts();
 }
 function openHostRegister(){
@@ -303,9 +308,9 @@ async function syncProfileFromAuth(authUser, displayName){
   try{
     let {data:existing} = await supabaseClient.from('profiles').select('*').eq('phone', authUser.email).maybeSingle();
     if(existing){ currentUser=existing; }
-    else { let {data:newUser, error} = await supabaseClient.from('profiles').insert([{phone:authUser.email, name:displayName, password:'oauth', coins:250, diamonds:0, email:authUser.email}]).select().single(); if(!error&&newUser) currentUser=newUser; else currentUser={id:'local-'+Date.now(), name:displayName, email:authUser.email, phone:authUser.email, coins:250, diamonds:0, country:'Nigeria', gender:'female', preference:'women'}; }
-  }catch(e){ currentUser={id:'local-'+Date.now(), name:displayName, email:authUser.email, coins:250, diamonds:0, country:'Nigeria', gender:'female', preference:'women'}; }
-  if(currentUser){ if(currentUser.coins==null) currentUser.coins=250; if(currentUser.diamonds==null) currentUser.diamonds=0; if(!currentUser.gender) currentUser.gender='female'; if(!currentUser.preference) currentUser.preference='women'; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); }
+    else { let {data:newUser, error} = await supabaseClient.from('profiles').insert([{phone:authUser.email, name:displayName, password:'oauth', coins:250, email:authUser.email}]).select().single(); if(!error&&newUser) currentUser=newUser; else currentUser={id:'local-'+Date.now(), name:displayName, email:authUser.email, phone:authUser.email, coins:250, country:'Nigeria', gender:'female', preference:'women'}; }
+  }catch(e){ currentUser={id:'local-'+Date.now(), name:displayName, email:authUser.email, coins:250, country:'Nigeria', gender:'female', preference:'women'}; }
+  if(currentUser){ if(currentUser.coins==null) currentUser.coins=250; if(!currentUser.gender) currentUser.gender='female'; if(!currentUser.preference) currentUser.preference='women'; localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); }
 }
 async function handleGoogleLogin(){
   const msg=document.getElementById('googleMsg'); msg.innerText="Opening Google...";
@@ -317,22 +322,21 @@ async function handleFastLogin(){
   btn.disabled=true; btn.innerText="Please wait..."; msg.innerText="Creating your guest account...";
   try{
     const guestId='guest_'+Date.now()+'_'+Math.floor(Math.random()*1000); let newUser=null;
-    try{ let res=await supabaseClient.from('profiles').insert([{phone:guestId, name:name, password:'guest', coins:250, diamonds:0}]).select().single(); if(res.error) throw res.error; newUser=res.data; }
-    catch(dbErr){ newUser={id:guestId, name:name, phone:guestId, password:'guest', coins:250, diamonds:0, country:'Nigeria', gender:'male', preference:'women', is_guest:true}; }
-    currentUser=newUser; if(!currentUser.gender) currentUser.gender='male'; if(!currentUser.preference) currentUser.preference='women'; if(currentUser.diamonds==null) currentUser.diamonds=0;
+    try{ let res=await supabaseClient.from('profiles').insert([{phone:guestId, name:name, password:'guest', coins:250}]).select().single(); if(res.error) throw res.error; newUser=res.data; }
+    catch(dbErr){ newUser={id:guestId, name:name, phone:guestId, password:'guest', coins:250, country:'Nigeria', gender:'male', preference:'women', is_guest:true}; }
+    currentUser=newUser; if(!currentUser.gender) currentUser.gender='male'; if(!currentUser.preference) currentUser.preference='women'; if(currentUser.coins==null) currentUser.coins=250;
     localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI(); afterLogin();
   }catch(e){ msg.innerText="Error: "+e.message; btn.disabled=false; btn.innerText="Fast Login"; }
 }
 function afterLogin(){
+  ensureWelcomeCoins();
   if(!currentUser.gender||!currentUser.preference||!currentUser.age){ selGender=currentUser.gender||''; selPref=currentUser.preference||'women'; prefFilter=selPref; showScreen('onboarding'); return; }
   prefFilter=currentUser.preference; goTo('home'); loadHosts();
 }
 function updateMeUI(){
   if(!currentUser) return;
   var wC=document.getElementById('walletCoins'); if(wC) wC.innerText=currentUser.coins||0;
-  var wD=document.getElementById('walletDiamonds'); if(wD) wD.innerText=currentUser.diamonds||0;
   var cC=document.getElementById('callCoins'); if(cC) cC.innerText=currentUser.coins||0;
-  var pD=document.getElementById('profileDiamondsBig'); if(pD) pD.innerText=currentUser.diamonds||0;
   var pC=document.getElementById('profileCoinsBig'); if(pC) pC.innerText=currentUser.coins||0;
 }
 async function updateCoins(n, reason){
@@ -341,13 +345,7 @@ async function updateCoins(n, reason){
   currentUser.coins=Math.max(0, Math.floor(n)); updateMeUI();
   try{ if(supabaseClient&&!String(currentUser.id).startsWith('guest_')&&!String(currentUser.id).startsWith('local-')) await supabaseClient.from('profiles').update({coins:currentUser.coins}).eq('id',currentUser.id); }catch(e){}
   localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
-  if(currentUser.coins<=20&&oldCoins>20) addNotification("Low Coin Balance", "Your balance is low ("+currentUser.coins+" Coins). Please top up to continue video calls.");
-}
-async function updateDiamonds(n){
-  if(!currentUser) return;
-  currentUser.diamonds=Math.max(0, Math.floor(n)); updateMeUI();
-  try{ if(supabaseClient&&!String(currentUser.id).startsWith('guest_')&&!String(currentUser.id).startsWith('local-')) await supabaseClient.from('profiles').update({diamonds:currentUser.diamonds}).eq('id',currentUser.id); }catch(e){}
-  localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
+  if(currentUser.coins<=20&&oldCoins>20) addNotification("Low Coin Balance", "Your balance is low ("+currentUser.coins+" Coins). Please top up to continue video calls. Chat is FREE.");
 }
 function fillProfile(){
   if(!currentUser) return;
@@ -355,8 +353,7 @@ function fillProfile(){
   document.getElementById('profileNameLabel').innerText=currentUser.name;
   document.getElementById('profileIDLabel').innerText="ID:"+(currentUser.id? String(currentUser.id).slice(-9).padStart(9,'0') : '244278537');
   var pC=document.getElementById('profileCoinsBig'); if(pC) pC.innerText=currentUser.coins||0;
-  var pD=document.getElementById('profileDiamondsBig'); if(pD) pD.innerText=currentUser.diamonds||0;
-  var sub=document.getElementById('diamondsSubLabel'); if(sub) sub.innerText = currentUser.is_host ? "Your Coins • Earn Diamonds from gifts" : "Your Coins";
+  var sub=document.getElementById('diamondsSubLabel'); if(sub) sub.innerText = "Your Coins • 200 Coins = 1 min video • Chat FREE";
   var roN=document.getElementById('roName'); if(roN) roN.innerText=currentUser.name||'—';
   var roG=document.getElementById('roGender'); if(roG) roG.innerText=currentUser.gender||'—';
   var roA=document.getElementById('roAge'); if(roA) roA.innerText=currentUser.age||'—';
@@ -415,7 +412,7 @@ function renderHosts(){
     if(homeTab==='following'){ grid.innerHTML=`<div style="grid-column:1/3;text-align:center;padding:36px 16px"><h3 style="font-size:17px">You are not following anyone yet</h3><p style="font-size:13px;opacity:.7;margin-top:8px;line-height:1.6">Discover people on Home and tap Follow.<br>People you follow will appear here.</p><button onclick="setHomeTab('hot',document.getElementById('tabHomeBtn'))" class="btn btn-pink" style="margin-top:16px">Discover People</button></div>`; return; }
     grid.innerHTML=`<div style="grid-column:1/3;text-align:center;padding:36px 16px"><h3 style="font-size:17px">No People Found</h3><p style="font-size:13px;opacity:.7;margin-top:6px;line-height:1.6">No people found for this filter. Please try a different country or preference.</p></div>`; return;
   }
-  grid.innerHTML=filteredHosts.map(h=>{ var live=isLiveUser(h); return `<div class="host-card ${live?'':'is-offline'}" onclick="openFullProfile('${h.id}')"><img src="${h.avatar||'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400'}"><div style="position:absolute;top:10px;left:10px;z-index:3"><div style="display:flex;align-items:center;gap:6px"><span>${countryFlag(h.country||'Nigeria')}</span><b style="font-size:14px;text-shadow:0 1px 4px #000">${h.name}</b></div><div style="display:flex;align-items:center;gap:4px;font-size:12px;margin-top:3px;text-shadow:0 1px 4px #000">10 Coins / Minute</div></div><span class="status-badge ${live?'live':''}">${live?'● LIVE':'○ Offline'}</span><div class="${live?'online-dot':'offline-dot'}"></div><div class="video-circle" onclick="event.stopPropagation();startCallById('${h.id}')"><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></div></div>`; }).join('');
+  grid.innerHTML=filteredHosts.map(h=>{ var live=isLiveUser(h); return `<div class="host-card ${live?'':'is-offline'}" onclick="openFullProfile('${h.id}')"><img src="${h.avatar||'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400'}"><div style="position:absolute;top:10px;left:10px;z-index:3"><div style="display:flex;align-items:center;gap:6px"><span>${countryFlag(h.country||'Nigeria')}</span><b style="font-size:14px;text-shadow:0 1px 4px #000">${h.name}</b></div><div style="display:flex;align-items:center;gap:4px;font-size:12px;margin-top:3px;text-shadow:0 1px 4px #000">200 Coins / Minute</div></div><span class="status-badge ${live?'live':''}">${live?'● LIVE':'○ Offline'}</span><div class="${live?'online-dot':'offline-dot'}"></div><div class="video-circle" onclick="event.stopPropagation();startCallById('${h.id}')"><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></div></div>`; }).join('');
 }
 async function renderLive(){
   var grid=document.getElementById('liveGrid'); if(!grid) return;
@@ -448,6 +445,7 @@ function sayHiFromProfile(){ if(!viewingHost) return; openChatWith(viewingHost);
 function videoFromProfile(){ if(!viewingHost) return; startCall(viewingHost); }
 function startCallById(id){ var h=allHosts.find(x=>String(x.id)===String(id)); if(h) startCall(h); }
 async function buildChatList(){
+  if(!currentUser) return;
   try{
     var {data} = await supabaseClient.from('messages').select('*').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order('created_at', {ascending:false}).limit(100);
     var seen={}; var list=[];
@@ -458,7 +456,7 @@ async function buildChatList(){
 }
 function renderChatList(){
   var el=document.getElementById('chatList'); if(!el) return; renderNotifications();
-  if(chatListData.length===0){ el.innerHTML=`<p style="text-align:center;opacity:.6;padding:20px;font-size:13px">No messages yet.<br>Tap a person on Home and say Hi.</p>`; return; }
+  if(chatListData.length===0){ el.innerHTML=`<p style="text-align:center;opacity:.6;padding:20px;font-size:13px">No messages yet.<br>Tap a person on Home and say Hi. Chat is FREE.</p>`; return; }
   el.innerHTML=chatListData.map(c=>`<div class="chat-row" onclick="openChatById('${c.id}')"><div class="chat-avatar">${c.avatar?`<img src="${c.avatar}">`:c.name.charAt(0).toUpperCase()}${c.unread?`<span class="unread">${c.unread}</span>`:''}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center"><b style="display:flex;gap:6px;align-items:center"><span>${countryFlag(c.country||'Nigeria')}</span>${c.name}</b><span style="font-size:11px;opacity:.5">${c.time}</span></div><p style="font-size:12.5px;opacity:.6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.last}</p></div></div>`).join('');
   var total=chatListData.reduce((a,c)=>a+c.unread,0); var badge=document.getElementById('navChatBadge'); if(badge){ badge.innerText=total>99?"99+":total; badge.style.display=total?'flex':'none'; }
 }
@@ -470,7 +468,7 @@ function openChatWith(host){
 }
 async function loadRealMessages(){
   if(!currentHost) return;
-  try{ var {data} = await supabaseClient.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${currentHost.id}),and(sender_id.eq.${currentHost.id},receiver_id.eq.${currentUser.id})`).order('created_at', {ascending:true}).limit(100); var box=document.getElementById('chatMessages'); box.innerHTML=''; if(!data||data.length===0){ box.innerHTML=`<div style="background:#ff2e7a;padding:9px 12px;border-radius:12px;margin-bottom:8px;display:inline-block;font-size:13px">Hello ${currentUser?.name||'there'}! Would you like to start a video chat?</div>`; return; } data.forEach(m=>addMessageToUI(m.text, String(m.sender_id)===String(currentUser.id))); }catch(e){}
+  try{ var {data} = await supabaseClient.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${currentHost.id}),and(sender_id.eq.${currentHost.id},receiver_id.eq.${currentUser.id})`).order('created_at', {ascending:true}).limit(100); var box=document.getElementById('chatMessages'); box.innerHTML=''; if(!data||data.length===0){ box.innerHTML=`<div style="background:#ff2e7a;padding:9px 12px;border-radius:12px;margin-bottom:8px;display:inline-block;font-size:13px">Hello ${currentUser?.name||'there'}! Would you like to start a video chat? Chat is FREE.</div>`; return; } data.forEach(m=>addMessageToUI(m.text, String(m.sender_id)===String(currentUser.id))); }catch(e){}
 }
 function addMessageToUI(text, isMine){
   var box=document.getElementById('chatMessages'); if(!box) return; if(box.innerHTML.includes('Loading messages')) box.innerHTML='';
@@ -489,6 +487,10 @@ async function startCall(host){
   const ph=document.getElementById('remotePlaceholder'); if(ph) ph.style.display='flex';
   var freeSec=parseInt(localStorage.getItem('frigurl_free_video_sec')||'0');
   var freeLbl=document.getElementById('callFreeVideo'); if(freeLbl) freeLbl.style.display = freeSec>0 ? 'block' : 'none';
+  if(freeSec<=0 && (currentUser.coins||0) < 200){
+    alert("You need 200 Coins for 1 minute video call.\nYou have " + (currentUser.coins||0) + " Coins.\nChat is FREE, or top up in Wallet.");
+    goTo('wallet'); return;
+  }
   const roomName = "call-" + [String(currentUser.id), String(host.id)].sort().join("-").slice(0,60);
   const username = (currentUser.name||"Guest").replace(/[^a-zA-Z0-9]/g,"") || "Guest";
   try{ await supabaseClient.from('calls').insert([{caller_id:String(currentUser.id), receiver_id:String(host.id), room_name:roomName, status:'ringing'}]); }catch(e){}
@@ -512,8 +514,8 @@ async function startCall(host){
     var freeLeft=parseInt(localStorage.getItem('frigurl_free_video_sec')||'0');
     if(freeLeft>0){ localStorage.setItem('frigurl_free_video_sec', String(freeLeft-1)); return; }
     if(callSeconds%60===0){
-      if(currentUser.coins<10){ alert("Not enough Coins. Please top up."); endCall(); goTo('wallet'); return; }
-      await updateCoins(currentUser.coins-10, "Call charge"); await logCoinTx("call", -10, 0, roomName, "1 min video call");
+      if(currentUser.coins<200){ alert("Not enough Coins. 200 Coins = 1 minute. Please top up. Chat is FREE."); endCall(); goTo('wallet'); return; }
+      await updateCoins(currentUser.coins-200, "Call charge"); await logCoinTx("call", -200, 0, roomName, "1 min video call - 200 Coins");
     }
   },1000);
 }
@@ -545,14 +547,33 @@ function refreshSpinUI(){
   var lbl=document.getElementById('freeVideoLabel'); if(lbl) lbl.style.display=fv>0?'block':'none';
   var sec=document.getElementById('freeVideoSeconds'); if(sec) sec.innerText=fv;
 }
-function openSpinWheel(){ refreshSpinUI(); showScreen('spinWheel'); }
+function openSpinWheel(){ refreshSpinUI(); showScreen('spinWheel'); buildSpinWheel(); }
+function buildSpinWheel(){
+  var wheel=document.getElementById('spinWheelCircle'); if(!wheel) return;
+  var prizes=[
+    {label:'50 Coins', color:'#FF2E9A', txt:'#fff'},
+    {label:'10 Coins', color:'#FFD700', txt:'#111'},
+    {label:'20 Coins', color:'#FF8A00', txt:'#fff'},
+    {label:'Thanks', color:'#1a1a1a', txt:'#fff'},
+    {label:'5 Coins', color:'#FFD700', txt:'#111'},
+    {label:'30s Free Video', color:'#8B5CF6', txt:'#fff'},
+    {label:'10 Coins', color:'#FFD700', txt:'#111'},
+    {label:'20 Coins', color:'#FF8A00', txt:'#fff'},
+  ];
+  var gradient = prizes.map((p,i)=>`${p.color} ${i*45}deg ${(i+1)*45}deg`).join(',');
+  wheel.style.background=`conic-gradient(${gradient})`;
+  wheel.innerHTML = prizes.map((p,i)=>{
+    var ang = i*45 + 22.5;
+    return `<div class="wheel-label" style="transform:rotate(${ang}deg)"><span style="color:${p.txt}">${p.label}</span></div>`;
+  }).join('');
+}
 const SPIN_PRIZES=[
-  {label:'10 Coins', coins:10, freeSec:0, angle:22},
-  {label:'20 Coins', coins:20, freeSec:0, angle:67},
-  {label:'50 Coins', coins:50, freeSec:0, angle:112},
-  {label:'30s Free Video', coins:0, freeSec:30, angle:157},
+  {label:'50 Coins', coins:50, freeSec:0, angle:22},
+  {label:'10 Coins', coins:10, freeSec:0, angle:67},
+  {label:'20 Coins', coins:20, freeSec:0, angle:112},
+  {label:'Thanks for playing', coins:0, freeSec:0, angle:157},
   {label:'5 Coins', coins:5, freeSec:0, angle:202},
-  {label:'Thanks for playing', coins:0, freeSec:0, angle:247},
+  {label:'30s Free Video', coins:0, freeSec:30, angle:247},
   {label:'10 Coins', coins:10, freeSec:0, angle:292},
   {label:'20 Coins', coins:20, freeSec:0, angle:337},
 ];
@@ -578,11 +599,11 @@ async function doSpin(){
   }, 3200);
 }
 function logout(){ localStorage.removeItem('frigurl_user'); currentUser=null; if(supabaseClient) supabaseClient.auth.signOut(); showScreen('login'); }
-document.addEventListener('DOMContentLoaded', function(){ var btn=document.getElementById('getStartedBtn'); if(btn) btn.onclick=function(){ showScreen('login'); }; refreshSpinUI(); renderNotifications(); });
+document.addEventListener('DOMContentLoaded', function(){ var btn=document.getElementById('getStartedBtn'); if(btn) btn.onclick=function(){ showScreen('login'); }; refreshSpinUI(); renderNotifications(); buildSpinWheel(); });
 window.addEventListener('load', async()=>{
   try{ followingIds=JSON.parse(localStorage.getItem('frigurl_following')||'[]'); }catch(e){}
-  refreshSpinUI(); subscribeRealtime();
+  refreshSpinUI(); subscribeRealtime(); buildSpinWheel();
   if(supabaseClient){ const {data:{session}} = await supabaseClient.auth.getSession(); if(session&&session.user){ await syncProfileFromAuth(session.user, session.user.user_metadata?.full_name || session.user.email.split('@')[0]); afterLogin(); return; } }
   let saved=localStorage.getItem('frigurl_user');
-  if(saved){ try{ currentUser=JSON.parse(saved); updateMeUI(); if(!currentUser.gender||!currentUser.preference||!currentUser.age){ showScreen('onboarding'); if(currentUser.gender) selectGender(currentUser.gender); if(currentUser.preference) selectPref(currentUser.preference); } else { prefFilter=currentUser.preference; goTo('home'); await loadHosts(); } }catch(e){ showScreen('splash'); } } else { showScreen('splash'); }
+  if(saved){ try{ currentUser=JSON.parse(saved); ensureWelcomeCoins(); updateMeUI(); if(!currentUser.gender||!currentUser.preference||!currentUser.age){ showScreen('onboarding'); if(currentUser.gender) selectGender(currentUser.gender); if(currentUser.preference) selectPref(currentUser.preference); } else { prefFilter=currentUser.preference; goTo('home'); await loadHosts(); } }catch(e){ showScreen('splash'); } } else { showScreen('splash'); }
 });
