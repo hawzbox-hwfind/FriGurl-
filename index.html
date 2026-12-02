@@ -37,10 +37,10 @@
       <div class="pass-wrap"><input id="emailPassword" type="password" class="input" placeholder="Password (Minimum 6 Characters)"><button type="button" class="eye-btn" onclick="togglePassword()"><svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <p id="emailMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
       <button id="emailLoginBtn" type="button" onclick="handleEmailLogin()" class="btn btn-gradient">Continue with Email</button>
-      <p style="font-size:11px;text-align:center;opacity:.7;margin-top:8px">New users will have an account created automatically.</p>
+      <p style="font-size:11px;text-align:center;opacity:.7;margin-top:8px">New users get 250 Coins free. New users will have an account created automatically.</p>
     </div>
     <div id="authGoogle" class="auth-box" style="display:none;text-align:center"><p style="font-size:13.5px;line-height:1.5;margin:8px 0">Continue with your Google account.<br>Fast, secure, and no password to remember.</p><p id="googleMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p><button onclick="handleGoogleLogin()" class="btn btn-white" style="border:1.5px solid #FF2E9A">Continue with Google</button></div>
-    <div id="authFast" class="auth-box" style="display:none"><input id="fastName" class="input" placeholder="Choose a Display Name"><p style="font-size:12px;opacity:.8;text-align:center;margin-bottom:9px">No email or Google account required.<br>Enter a name to continue instantly as a guest.</p><p id="fastMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p><button id="fastLoginBtn" type="button" onclick="handleFastLogin()" class="btn btn-gradient">Fast Login</button></div>
+    <div id="authFast" class="auth-box" style="display:none"><input id="fastName" class="input" placeholder="Choose a Display Name"><p style="font-size:12px;opacity:.8;text-align:center;margin-bottom:9px">No email or Google account required.<br>Enter a name to continue instantly as a guest. You get 250 Coins free.</p><p id="fastMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p><button id="fastLoginBtn" type="button" onclick="handleFastLogin()" class="btn btn-gradient">Fast Login</button></div>
     <div class="divider">OR</div>
     <p class="terms-text" style="margin-top:0">By using this app you agree to the <u onclick="openInfo('terms')">Terms &amp; Conditions</u> and <u onclick="openInfo('privacy')">Privacy Policy</u></p>
   </div>
@@ -101,7 +101,7 @@
       <button class="ctrl" onclick="switchLiveCamera()" title="Flip">🔄</button>
       <button class="ctrl red" onclick="endLiveBroadcast()" style="width:64px">End</button>
     </div>
-    <p style="text-align:center;font-size:12px;opacity:.7;margin-top:8px">Gifts you receive become Diamonds. <span id="liveDiamondCount">0</span> Diamonds earned this live.</p>
+    <p style="text-align:center;font-size:12px;opacity:.7;margin-top:8px">Gifts you receive become Coins. <span id="liveDiamondCount">0</span> Coins earned this live.</p>
     <button class="btn btn-gradient" style="margin-top:8px" onclick="startLiveBroadcast()">Start Live</button>
   </div>
 </div>
@@ -144,36 +144,27 @@
 <div id="wallet" class="screen">
   <div class="header"><b style="font-size:15px">My Wallet</b><div style="flex:1"></div><button class="btn btn-small btn-outline" onclick="goTo('home')" style="width:auto">Close</button></div>
   <div style="padding:14px;overflow-y:auto;flex:1;background:#0a0a0a">
-    <div class="card" style="text-align:center;background:#ff2e7a"><h2 style="font-size:20px"><span id="walletCoins">250</span> Coins</h2><p style="font-size:12.5px"><span id="walletDiamonds">0</span> Diamonds &bull; 1 Minute Video = 10 Coins</p><p id="freeVideoLabel" style="font-size:12px;margin-top:6px;display:none;background:rgba(0,0,0,.25);padding:6px 10px;border-radius:999px">You have <span id="freeVideoSeconds">0</span> sec Free Video</p></div>
+    <div class="card" style="text-align:center;background:linear-gradient(90deg,#FF2E9A,#FF8A00)"><h2 style="font-size:22px"><span id="walletCoins">250</span> Coins</h2><p style="font-size:12.5px">1 Minute Video = 200 Coins • Chat is FREE</p><p id="freeVideoLabel" style="font-size:12px;margin-top:6px;display:none;background:rgba(0,0,0,.25);padding:6px 10px;border-radius:999px">You have <span id="freeVideoSeconds">0</span> sec Free Video</p></div>
     <h3 style="margin:14px 0 9px;font-size:15px">Top Up Coins</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
-      <button type="button" class="coin-card" onclick="buyCoins(200,500)"><b>200 Coins</b><br>NGN 500<br><small>+ 1 Spin Chance</small></button>
-      <button type="button" class="coin-card" onclick="buyCoins(500,1200)"><b>500 Coins</b><br>NGN 1,200<br><small>+ 1 Spin Chance</small></button>
-      <button type="button" class="coin-card" onclick="buyCoins(1000,2000)"><b>1,000 Coins</b><br>NGN 2,000<br><small>+ 1 Spin Chance</small></button>
-      <button type="button" class="coin-card" onclick="buyCoins(2500,5000)"><b>2,500 Coins</b><br>NGN 5,000<br><small>+ 1 Spin Chance</small></button>
-      <button type="button" class="coin-card" onclick="buyCoins(5000,9000)"><b>5,000 Coins</b><br>NGN 9,000<br><small>+ 1 Spin Chance</small></button>
+      <button type="button" class="coin-card" onclick="buyCoins(200,500,this)"><b>200 Coins</b><br>NGN 500<br><small>1 min video • + 1 Spin</small></button>
+      <button type="button" class="coin-card" onclick="buyCoins(500,1200,this)"><b>500 Coins</b><br>NGN 1,200<br><small>+ 1 Spin Chance</small></button>
+      <button type="button" class="coin-card" onclick="buyCoins(1000,2000,this)"><b>1,000 Coins</b><br>NGN 2,000<br><small>+ 1 Spin Chance</small></button>
+      <button type="button" class="coin-card" onclick="buyCoins(2500,5000,this)"><b>2,500 Coins</b><br>NGN 5,000<br><small>+ 1 Spin Chance</small></button>
+      <button type="button" class="coin-card" onclick="buyCoins(5000,9000,this)"><b>5,000 Coins</b><br>NGN 9,000<br><small>+ 1 Spin Chance</small></button>
+      <button type="button" class="coin-card" style="border:2px solid #FFD700;background:linear-gradient(135deg,rgba(255,46,154,.25),rgba(255,215,0,.25))" onclick="buyCoins(10000,15000,this)"><b>10,000 Coins ⭐ BEST VALUE</b><br>NGN 15,000<br><small>+ 1 Spin Chance</small></button>
     </div>
     <div class="card" style="margin-top:12px"><h3 style="font-size:15px">Daily Lucky Draw</h3><p style="font-size:12px;opacity:.7;margin-top:4px">Spin chances are earned only when you buy Coins.</p><button class="btn btn-pink" style="margin-top:10px" onclick="openSpinWheel()">Open Spin Wheel</button><p style="font-size:12px;text-align:center;opacity:.7;margin-top:8px">Spin chances: <span id="luckyChances">0</span></p><p id="luckyMsg" style="font-size:12px;text-align:center;margin-top:4px;min-height:14px"></p></div>
   </div>
 </div>
 <div id="spinWheel" class="screen">
   <div class="header"><button onclick="goTo('wallet')" style="background:none;border:none;color:#fff;cursor:pointer;font-size:20px">←</button><b>Lucky Spin Wheel</b><div style="flex:1"></div><span style="font-size:12px;opacity:.7">Chances: <span id="spinChancesLabel">0</span></span></div>
-  <div style="flex:1;overflow-y:auto;background:#0a0a0a;padding:16px;text-align:center">
-    <p style="font-size:13px;opacity:.75">Spin to win Free Coins or Free Video.<br>You earn 1 chance for every Coins purchase.</p>
-    <div class="wheel-wrap-new"><div id="spinWheelCircle" class="wheel-circle-new">
-      <div class="w-seg w1"><span>10<br>Coins</span></div>
-      <div class="w-seg w2"><span>20<br>Coins</span></div>
-      <div class="w-seg w3"><span>50<br>Coins</span></div>
-      <div class="w-seg w4"><span>30s<br>Free Video</span></div>
-      <div class="w-seg w5"><span>5<br>Coins</span></div>
-      <div class="w-seg w6"><span>Thanks<br>for playing</span></div>
-      <div class="w-seg w7"><span>10<br>Coins</span></div>
-      <div class="w-seg w8"><span>20<br>Coins</span></div>
-      <div class="wheel-center-new"><span>SPIN</span></div>
-    </div><div class="wheel-arrow">▼</div></div>
+  <div style="flex:1;overflow-y:auto;background:linear-gradient(180deg,#1a0a1e,#0a0a0a);padding:16px;text-align:center">
+    <p style="font-size:13px;opacity:.8;line-height:1.6">Spin to win Free Coins or Free Video.<br>You earn 1 chance for every Coins purchase.</p>
+    <div class="wheel-wrap-new"><div class="wheel-arrow">▼</div><div id="spinWheelCircle" class="wheel-circle-new"></div><button class="wheel-center-new" onclick="doSpin()">SPIN</button></div>
     <button id="spinBtn" class="btn btn-gradient" onclick="doSpin()" style="margin-top:10px">Spin Now</button>
     <p id="spinResult" style="font-size:14px;color:#FFD700;margin-top:12px;min-height:18px"></p>
-    <div style="text-align:left;margin-top:14px" class="card"><h3 style="font-size:14px">Prizes on the wheel</h3><p style="font-size:12.5px;opacity:.8;line-height:1.7;margin-top:6px">• 50 Coins<br>• 30 Seconds Free Video<br>• 20 Coins<br>• 10 Coins<br>• 5 Coins<br>• Thanks for playing</p></div>
+    <div style="text-align:left;margin-top:14px" class="card"><h3 style="font-size:14px">Prizes on the wheel</h3><p style="font-size:12.5px;opacity:.85;line-height:1.9;margin-top:6px">• 50 Coins<br>• 30 Seconds Free Video<br>• 20 Coins<br>• 10 Coins<br>• 5 Coins<br>• Thanks for playing</p></div>
   </div>
 </div>
 <div id="profile" class="screen">
@@ -201,27 +192,27 @@
 </div>
 <div id="supportScreen" class="screen">
   <div class="header"><button onclick="goTo('profile')" style="background:none;border:none;color:#fff;cursor:pointer;font-size:20px">←</button><b>Customer Service</b><div style="flex:1"></div><button onclick="goTo('profile')" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
-  <div style="flex:1;overflow-y:auto;background:#fff;color:#111;padding:16px">
-    <div style="display:flex;gap:12px;align-items:flex-start;background:#f8f8f8;border-radius:18px;padding:14px">
-      <div style="width:44px;height:44px;border-radius:50%;background:#E0F2FF;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🎧</div>
-      <p style="font-size:14.5px;line-height:1.6">Hello, thank you for using our service! Please select one of the common issue categories below to find a solution. If your issue is still not resolved or you need assistance from a customer service representative, please fill in the relevant information in the form that appears next.</p>
+  <div style="flex:1;overflow-y:auto;background:linear-gradient(180deg,#1a0a1e 0%,#0a0a0a 60%,#1a0a1e 100%);padding:16px">
+    <div style="display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.08);border:1px solid rgba(255,46,154,.4);border-radius:18px;padding:14px">
+      <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#FF2E9A,#FF8A00);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">🎧</div>
+      <p style="font-size:14.5px;line-height:1.6;color:#fff">Hello, thank you for using our service! Please select one of the common issue categories below to find a solution. If your issue is still not resolved, please fill in the form that appears next.</p>
     </div>
-    <div id="supportCategories" style="margin-top:14px">
+    <div id="supportCategories" style="margin-top:14px;background:rgba(255,255,255,.06);border-radius:18px;padding:6px 14px">
       <div class="support-cat" onclick="selectSupportCat('Payment not received')">• Payment not received</div>
-      <div class="support-cat" onclick="selectSupportCat('Cannot purchase diamonds/coins')">• Cannot purchase diamonds/coins</div>
+      <div class="support-cat" onclick="selectSupportCat('Cannot purchase coins')">• Cannot purchase coins</div>
       <div class="support-cat" onclick="selectSupportCat('Technical support (video or message issues, etc.)')">• Technical support (video or message issues, etc.)</div>
       <div class="support-cat" onclick="selectSupportCat('I have a suggestion')">• I have a suggestion</div>
       <div class="support-cat" onclick="selectSupportCat('Be agency/agent')">• Be agency/agent</div>
     </div>
-    <div id="supportForm" style="display:none;margin-top:16px">
-      <p style="font-size:14px;font-weight:700" id="supportCatLabel">Category</p>
-      <textarea id="supportMsgInput" class="input" style="background:#f5f5f5;color:#111;border:1px solid #ddd;min-height:110px" placeholder="Describe your issue in detail..."></textarea>
-      <p id="supportMsg" style="font-size:12px;color:#FF2E9A;text-align:center;min-height:14px"></p>
+    <div id="supportForm" style="display:none;margin-top:16px;background:rgba(255,255,255,.08);border-radius:18px;padding:14px">
+      <p style="font-size:14px;font-weight:700;color:#fff" id="supportCatLabel">Category</p>
+      <textarea id="supportMsgInput" class="input" style="min-height:110px" placeholder="Describe your issue in detail..."></textarea>
+      <p id="supportMsg" style="font-size:12px;color:#FFD700;text-align:center;min-height:14px"></p>
       <button class="btn btn-gradient" onclick="submitSupportTicket()">Send to Customer Service</button>
-      <button class="btn btn-outline" style="color:#111;border-color:#ddd;margin-top:10px" onclick="backToSupportCats()">← Back to categories</button>
+      <button class="btn btn-outline" style="margin-top:10px" onclick="backToSupportCats()">← Back to categories</button>
     </div>
     <div id="supportHistory" style="margin-top:18px"></div>
-    <p style="font-size:11px;opacity:.5;text-align:center;margin-top:14px" id="supportTimeLabel"></p>
+    <p style="font-size:11px;opacity:.5;text-align:center;margin-top:14px;color:#fff" id="supportTimeLabel"></p>
   </div>
 </div>
 <div id="editProfile" class="screen">
@@ -242,7 +233,7 @@
 <div id="call" class="screen no-nav">
   <div style="flex:1;position:relative;background:#000;overflow:hidden">
     <video id="remoteVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video>
-    <div id="remotePlaceholder" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px"><div><h2 id="callWith" style="font-size:22px">Host</h2><p style="opacity:.7;margin-top:6px">Connecting...</p><p style="font-size:13px;margin-top:8px">Coins: <span id="callCoins">250</span> • 10 Coins / Minute</p><p id="callFreeVideo" style="font-size:12px;color:#FFD700;display:none">Free Video Active</p></div></div>
+    <div id="remotePlaceholder" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px"><div><h2 id="callWith" style="font-size:22px">Host</h2><p style="opacity:.7;margin-top:6px">Connecting...</p><p style="font-size:13px;margin-top:8px">Coins: <span id="callCoins">250</span> • 200 Coins / Minute • Chat FREE</p><p id="callFreeVideo" style="font-size:12px;color:#FFD700;display:none">Free Video Active</p></div></div>
     <video id="localVideo" autoplay muted playsinline style="position:absolute;right:12px;top:12px;width:110px;height:150px;border-radius:14px;object-fit:cover;border:2px solid #fff;background:#222"></video>
     <div style="position:absolute;left:12px;top:12px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700"><span id="callTimer">00:00</span> • <span id="callWith2">Host</span></div>
   </div>
