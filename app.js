@@ -10,7 +10,7 @@ let chatChannel=null, supabaseClient=null, selectedCountry='', hostPhotoDataUrl=
 let liveRoom=null, liveInterval=null, liveSeconds=0, liveDiamonds=0, isLiveBroadcasting=false, watchingHost=null, watchRoom=null;
 let selectedSupportCat='';
 try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ console.log(e); }
-const COUNTRY_FLAGS = { 'Nigeria':'🇳🇬','Ghana':'🇬🇭','Kenya':'🇰🇪','South Africa':'🇿🇦','Cameroon':'🇨🇲','Other':'🌍','': '🌍' };
+const COUNTRY_FLAGS = { 'Nigeria':'🇳🇬','Ghana':'🇬🇭','Kenya':'🇰🇪','South Africa':'🇿🇦','Cameroon':'🇨🇲','Ethiopia':'🇪🇹','Egypt':'🇪🇬','Morocco':'🇲🇦','Uganda':'🇺🇬','Tanzania':'🇹🇿','Zambia':'🇿🇲','Zimbabwe':'🇿🇼','Senegal':'🇸🇳','Ivory Coast':'🇨🇮','Angola':'🇦🇴','Rwanda':'🇷🇼','Botswana':'🇧🇼','Namibia':'🇳🇦','Algeria':'🇩🇿','Tunisia':'🇹🇳','Mali':'🇲🇱','DR Congo':'🇨🇩','Congo':'🇨🇬','Gabon':'🇬🇦','Benin':'🇧🇯','Togo':'🇹🇬','Sierra Leone':'🇸🇱','Liberia':'🇱🇷','Guinea':'🇬🇳','Burkina Faso':'🇧🇫','Niger':'🇳🇪','Chad':'🇹🇩','Sudan':'🇸🇩','South Sudan':'🇸🇸','Somalia':'🇸🇴','Eritrea':'🇪🇷','Djibouti':'🇩🇯','Burundi':'🇧🇮','Malawi':'🇲🇼','Mozambique':'🇲🇿','Madagascar':'🇲🇬','Mauritius':'🇲🇺','Seychelles':'🇸🇨','Cape Verde':'🇨🇻','Gambia':'🇬🇲','Guinea-Bissau':'🇬🇼','Equatorial Guinea':'🇬🇶','Central African Republic':'🇨🇫','Libya':'🇱🇾','Other':'🌍','': '🌍' };
 function countryFlag(c){ return COUNTRY_FLAGS[c] || '🌍'; }
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -71,7 +71,7 @@ function setHomeTab(tab, el){
   var liveEl=document.getElementById('live'); if(liveEl&&liveEl.classList.contains('active')) showScreen('home');
   filterHosts();
 }
-function showInvite(){ alert("Your invitation code: FRIGURL-" + (currentUser?.id||'').toString().slice(-6).toUpperCase() + "\nShare it and earn Diamonds when friends join."); }
+function showInvite(){ alert("Your invitation code: FRIGURL-" + (currentUser?.id||'').toString().slice(-6).toUpperCase() + "\nShare it and earn Coins when friends join."); }
 function showCallRecord(){ alert("Call record: " + (callSeconds ? Math.floor(callSeconds/60)+" minutes total this session" : "No calls yet. Start a Random Match.")); }
 function showMyStories(){ alert("My stories: No stories yet. Post from your Host Profile."); }
 function getNotifications(){ try{ return JSON.parse(localStorage.getItem('frigurl_notifications')||'[]'); }catch(e){ return []; } }
@@ -116,7 +116,7 @@ async function submitSupportTicket(){
 async function renderSupportHistory(){
   var el=document.getElementById('supportHistory'); if(!el) return;
   try{ var {data}=await supabaseClient.from('support_tickets').select('*').eq('user_id', String(currentUser.id)).order('created_at',{ascending:false}).limit(5);
-    if(data && data.length) el.innerHTML='<h3 style="font-size:14px;margin-bottom:8px;color:#111">Your recent tickets</h3>'+data.map(t=>`<div style="background:#f8f8f8;border-radius:12px;padding:12px;margin-bottom:8px"><b style="font-size:13px">${t.category}</b><p style="font-size:13px;margin-top:4px">${t.message}</p><p style="font-size:11px;opacity:.5;margin-top:4px">${t.status} • ${new Date(t.created_at).toLocaleString()}</p></div>`).join('');
+    if(data && data.length) el.innerHTML='<h3 style="font-size:14px;margin-bottom:8px;color:#fff">Your recent tickets</h3>'+data.map(t=>`<div style="background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:12px;margin-bottom:8px"><b style="font-size:13px;color:#fff">${t.category}</b><p style="font-size:13px;margin-top:4px;color:#fff">${t.message}</p><p style="font-size:11px;opacity:.5;margin-top:4px;color:#fff">${t.status} • ${new Date(t.created_at).toLocaleString()}</p></div>`).join('');
     else el.innerHTML='';
   }catch(e){}
 }
@@ -158,7 +158,7 @@ async function startLiveBroadcast(){
   isLiveBroadcasting=true; liveSeconds=0; liveDiamonds=0;
   try{
     await supabaseClient.from('live_sessions').upsert([{host_id:String(currentUser.id), host_name:currentUser.name, host_avatar:currentUser.avatar||'', country:currentUser.country||'Nigeria', title:title, viewers:1, is_live:true, room_name:roomName}], {onConflict:'host_id'});
-    await supabaseClient.from('profiles').update({is_live:true, is_online:true}).eq('id', currentUser.id);
+    await supabaseClient.from('profiles').update({is_live:true, is_online:true, is_busy:true}).eq('id', currentUser.id);
   }catch(e){}
   currentUser.is_live=true; localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
   clearInterval(liveInterval);
@@ -172,17 +172,17 @@ async function startLiveBroadcast(){
   alert("You are LIVE! 🎉 Your broadcast is now in the Live page.");
 }
 function toggleLiveMute(){ if(!liveRoom) return; liveRoom.localParticipant.audioTrackPublications.forEach(p=>{ if(p.track){ if(p.track.isMuted) p.track.unmute(); else p.track.mute(); } }); }
-function toggleLiveCamera(){ if(!liveRoom) return; liveRoom.localParticipant.videoTrackPublications.forEach(p=>{ if(p.track){ if(p.track.isMuted) p.track.unmute(); else p.track.mute(); } }); }
+function toggleLiveCamera(){ if(!liveRoom) return; liveRoom.localParticipant.videoTrackPublications.forEach(p=>{ if(p.track){ if(p.track.isMuted) p.track.mute(); else p.track.mute(); } }); }
 function switchLiveCamera(){ alert("Camera switched."); }
 async function endLiveBroadcast(){
   clearInterval(liveInterval);
   if(liveRoom){ try{ liveRoom.disconnect(); }catch(e){} liveRoom=null; }
   isLiveBroadcasting=false;
-  try{ await supabaseClient.from('live_sessions').update({is_live:false}).eq('host_id', String(currentUser.id)); await supabaseClient.from('profiles').update({is_live:false}).eq('id', currentUser.id); }catch(e){}
+  try{ await supabaseClient.from('live_sessions').update({is_live:false}).eq('host_id', String(currentUser.id)); await supabaseClient.from('profiles').update({is_live:false, is_busy:false}).eq('id', currentUser.id); }catch(e){}
   if(currentUser && liveDiamonds>0) await updateDiamonds((currentUser.diamonds||0)+liveDiamonds);
   liveSeconds=0; liveDiamonds=0; goToLive();
 }
-function watchLiveFromProfile(){ if(viewingHost) joinLiveBroadcast(viewingHost); }
+function watchLiveFromProfile(){ if(!viewingHost) return; if(!viewingHost.is_live){ alert("This host is not live right now. Please try again when they are LIVE, or send Say Hi."); return; } joinLiveBroadcast(viewingHost); }
 async function joinLiveBroadcast(host){
   watchingHost=host;
   document.getElementById('watchLiveName').innerText=host.name;
@@ -277,8 +277,8 @@ async function submitHostRegister(){
   localStorage.setItem('frigurl_user', JSON.stringify(currentUser)); updateMeUI();
   persistHostToLocal(currentUser);
   try{ if(!String(currentUser.id).startsWith('guest_')) await supabaseClient.from('profiles').update({name:name,gender:gender,age:age,country:country,hometown:hometown,height:height,weight:weight,job:job,bio:bio,avatar:photo,is_host:true,is_online:true}).eq('id',currentUser.id); }catch(e){}
-  msg.innerText="Congratulations! You are now a Host. You will appear on Home.";
-  addNotification("You Are Now a Host", "Congratulations, "+name+". You are now a Host and you appear on Home. Tap + Go Live to broadcast.");
+  msg.innerText="Congratulations! You are now a Host. You will appear on Home for other people.";
+  addNotification("You Are Now a Host", "Congratulations, "+name+". You are now a Host. Other people will see you on Home. You edit in Profile page.");
   setTimeout(async()=>{ await loadHosts(); goTo('home'); filterHosts(); },800);
 }
 async function handleEmailLogin(){
@@ -301,7 +301,6 @@ async function syncProfileFromAuth(authUser, displayName){
   try{
     let {data:existing} = await supabaseClient.from('profiles').select('*').eq('phone', authUser.email).maybeSingle();
     if(existing){
-      // FIXED: Old user with 0 Coins from old bug gets 250 once, stays forever. Never reset users who already have coins.
       if((existing.coins==null || existing.coins===0) && !localStorage.getItem('frigurl_bonus_given_'+authUser.email)){
         try{ await supabaseClient.from('profiles').update({coins:250}).eq('id', existing.id); existing.coins=250; }catch(e){}
         localStorage.setItem('frigurl_bonus_given_'+authUser.email, 'yes');
@@ -341,6 +340,11 @@ function updateMeUI(){
   var pD=document.getElementById('profileDiamondsBig'); if(pD) pD.innerText=currentUser.diamonds||0;
   var pC=document.getElementById('profileCoinsBig'); if(pC) pC.innerText=currentUser.coins||0;
 }
+async function updatePresence(){
+  if(!currentUser || !supabaseClient) return;
+  try{ await supabaseClient.from('profiles').update({is_online:true, is_busy: !!(lkRoom || liveRoom || isLiveBroadcasting)}).eq('id', currentUser.id); }catch(e){}
+  setTimeout(updatePresence, 30000);
+}
 async function updateCoins(n, reason){
   if(!currentUser) return;
   var oldCoins=currentUser.coins||0;
@@ -362,7 +366,7 @@ function fillProfile(){
   document.getElementById('profileIDLabel').innerText="ID:"+(currentUser.id? String(currentUser.id).slice(-9).padStart(9,'0') : '244278537');
   var pC=document.getElementById('profileCoinsBig'); if(pC) pC.innerText=currentUser.coins||0;
   var pD=document.getElementById('profileDiamondsBig'); if(pD) pD.innerText=currentUser.diamonds||0;
-  var sub=document.getElementById('diamondsSubLabel'); if(sub) sub.innerText = currentUser.is_host ? "Your Coins • Earn Diamonds from gifts" : "Your Coins";
+  var sub=document.getElementById('diamondsSubLabel'); if(sub) sub.innerText = "Your Coins";
   var roN=document.getElementById('roName'); if(roN) roN.innerText=currentUser.name||'—';
   var roG=document.getElementById('roGender'); if(roG) roG.innerText=currentUser.gender||'—';
   var roA=document.getElementById('roAge'); if(roA) roA.innerText=currentUser.age||'—';
@@ -396,6 +400,12 @@ async function saveProfile(){
   setTimeout(()=>goTo('profile'), 800);
 }
 function isLiveUser(h){ return h.is_live===true; }
+function getHostStatus(h){
+  if(h.is_busy) return 'busy';
+  if(h.is_live) return 'live';
+  if(h.is_online) return 'online';
+  return 'offline';
+}
 function filterHosts(){
   const q=(document.getElementById('searchInput').value||'').toLowerCase();
   const country=selectedCountry || (document.getElementById('countryFilter') ? document.getElementById('countryFilter').value : '');
@@ -411,9 +421,14 @@ async function loadHosts(){
   try{ if(supabaseClient){ let res=await supabaseClient.from('profiles').select('*').eq('is_host',true); if(res.data) data=res.data; } }catch(e){}
   let localHosts=[]; try{ let saved=localStorage.getItem('frigurl_hosts'); if(saved) localHosts=JSON.parse(saved); }catch(e){}
   let merged=[...data]; localHosts.forEach(h=>{ if(!merged.find(x=>String(x.id)===String(h.id))) merged.push(h); });
-  if(currentUser&&currentUser.is_host){ if(!merged.find(x=>String(x.id)===String(currentUser.id))) merged.push(currentUser); }
-  allHosts=merged.filter(h=>String(h.id)!==String(currentUser?.id));
-  filterHosts(); buildChatList(); renderLive();
+  var myId = String(currentUser?.id||'');
+  allHosts = merged.filter(h=>{
+    if(String(h.id)===myId) return false;
+    if(!h.name) return false;
+    if(!h.avatar || String(h.avatar).length < 10 || String(h.avatar).includes('res.cloudinary.com/njtm5k0o')) h.avatar = '';
+    return true;
+  });
+  filterHosts(); buildChatList(); renderLive(); updatePresence();
 }
 function renderHosts(){
   const grid=document.getElementById('hostsGrid'); if(!grid) return;
@@ -421,7 +436,14 @@ function renderHosts(){
     if(homeTab==='following'){ grid.innerHTML=`<div style="grid-column:1/3;text-align:center;padding:36px 16px"><h3 style="font-size:17px">You are not following anyone yet</h3><p style="font-size:13px;opacity:.7;margin-top:8px;line-height:1.6">Discover people on Home and tap Follow.<br>People you follow will appear here.</p><button onclick="setHomeTab('hot',document.getElementById('tabHomeBtn'))" class="btn btn-pink" style="margin-top:16px">Discover People</button></div>`; return; }
     grid.innerHTML=`<div style="grid-column:1/3;text-align:center;padding:36px 16px"><h3 style="font-size:17px">No People Found</h3><p style="font-size:13px;opacity:.7;margin-top:6px;line-height:1.6">No people found for this filter. Please try a different country or preference.</p></div>`; return;
   }
-  grid.innerHTML=filteredHosts.map(h=>{ var live=isLiveUser(h); return `<div class="host-card ${live?'':'is-offline'}" onclick="openFullProfile('${h.id}')"><img src="${h.avatar||'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400'}"><div style="position:absolute;top:10px;left:10px;z-index:3"><div style="display:flex;align-items:center;gap:6px"><span>${countryFlag(h.country||'Nigeria')}</span><b style="font-size:14px;text-shadow:0 1px 4px #000">${h.name}</b></div><div style="display:flex;align-items:center;gap:4px;font-size:12px;margin-top:3px;text-shadow:0 1px 4px #000">10 Coins / Minute</div></div><span class="status-badge ${live?'live':''}">${live?'● LIVE':'○ Offline'}</span><div class="${live?'online-dot':'offline-dot'}"></div><div class="video-circle" onclick="event.stopPropagation();startCallById('${h.id}')"><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></div></div>`; }).join('');
+  grid.innerHTML=filteredHosts.map(h=>{
+    var status = getHostStatus(h);
+    var dotClass = status==='online' ? 'online-dot' : status==='busy' ? 'busy-dot' : status==='live' ? 'online-dot' : 'offline-dot';
+    var badge = status==='live' ? '● LIVE' : status==='busy' ? '● Busy' : status==='online' ? '● Online' : '○ Offline';
+    var badgeClass = status==='live' ? 'live' : status==='busy' ? 'busy' : '';
+    var photo = h.avatar || ('https://ui-avatars.com/api/?name='+encodeURIComponent(h.name)+'&background=FF2E9A&color=fff&size=400');
+    return `<div class="host-card ${status==='offline'?'is-offline':''}" onclick="openFullProfile('${h.id}')"><img src="${photo}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(h.name)}&background=FF2E9A&color=fff&size=400'"><div style="position:absolute;top:10px;left:10px;z-index:3"><div style="display:flex;align-items:center;gap:6px"><span>${countryFlag(h.country||'Nigeria')}</span><b style="font-size:14px;text-shadow:0 1px 4px #000">${h.name}</b></div><div style="display:flex;align-items:center;gap:4px;font-size:12px;margin-top:3px;text-shadow:0 1px 4px #000">10 Coins / Minute</div></div><span class="status-badge ${badgeClass}">${badge}</span><div class="${dotClass}"></div><div class="video-circle" onclick="event.stopPropagation();startCallById('${h.id}')"><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></div></div>`;
+  }).join('');
 }
 async function renderLive(){
   var grid=document.getElementById('liveGrid'); if(!grid) return;
@@ -433,7 +455,8 @@ async function renderLive(){
 }
 function openFullProfile(id){
   viewingHost=allHosts.find(h=>String(h.id)===String(id)); if(!viewingHost) return;
-  document.getElementById('upAvatar').src=viewingHost.avatar||'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400';
+  if(String(viewingHost.id)===String(currentUser?.id)){ goTo('profile'); return; }
+  document.getElementById('upAvatar').src=viewingHost.avatar||('https://ui-avatars.com/api/?name='+encodeURIComponent(viewingHost.name)+'&background=FF2E9A&color=fff&size=400');
   document.getElementById('upName').innerText=viewingHost.name; document.getElementById('upAgeBadge').innerText=viewingHost.age||26;
   document.getElementById('upIP').innerText=(viewingHost.hometown||'Asaba')+", "+(viewingHost.country||'Nigeria');
   document.getElementById('upHometown').innerText=viewingHost.hometown||'Lagos';
@@ -442,6 +465,7 @@ function openFullProfile(id){
   var traits=viewingHost.traits||['Hard-working','Foodie','Cute pie','Goddess'];
   document.getElementById('upTraits').innerHTML=traits.map(t=>`<span class="trait-chip">${t}</span>`).join('');
   document.getElementById('followBtn').innerText = followingIds.includes(viewingHost.id) ? "Following" : "+ Follow";
+  var wl=document.getElementById('watchLiveBtn'); if(wl){ if(viewingHost.is_live){ wl.style.opacity="1"; wl.innerText="▶ Watch Live - LIVE NOW"; } else { wl.style.opacity="0.45"; wl.innerText="▶ Watch Live - Offline"; } }
   showScreen('userProfile');
 }
 function toggleFollow(){
@@ -450,7 +474,21 @@ function toggleFollow(){
   localStorage.setItem('frigurl_following', JSON.stringify(followingIds));
   document.getElementById('followBtn').innerText = followingIds.includes(viewingHost.id) ? "Following" : "+ Follow"; filterHosts();
 }
-function sayHiFromProfile(){ if(!viewingHost) return; openChatWith(viewingHost); }
+function sayHiFromProfile(){
+  if(!viewingHost) return;
+  openChatWith(viewingHost);
+  (async ()=>{
+    try{
+      var hello = "Hi " + viewingHost.name + "! 👋 I found you on FriGurl. Can we chat?";
+      await supabaseClient.from('messages').insert([{sender_id:String(currentUser.id), receiver_id:String(viewingHost.id), text:hello}]);
+      addMessageToUI(hello, true);
+      var c = chatListData.find(x=>String(x.id)===String(viewingHost.id));
+      if(!c){ chatListData.unshift({id:viewingHost.id, name:viewingHost.name, avatar:viewingHost.avatar||'', country:viewingHost.country||'Nigeria', last:hello, time:"Now", unread:0}); }
+      else { c.last = hello; }
+      renderChatList();
+    }catch(e){ console.log(e); }
+  })();
+}
 function videoFromProfile(){ if(!viewingHost) return; startCall(viewingHost); }
 function startCallById(id){ var h=allHosts.find(x=>String(x.id)===String(id)); if(h) startCall(h); }
 async function buildChatList(){
@@ -492,6 +530,7 @@ function videoFromChat(){ if(currentHost) startCall(currentHost); }
 async function startRandom(){ await loadHosts(); var pool = filteredHosts.filter(h=>isLiveUser(h)); if(pool.length===0){ alert("No one is available for a video call right now. Please try Home or become a Host."); return; } startCall(pool[Math.floor(Math.random()*pool.length)]); }
 async function startCall(host){
   currentHost=host; document.getElementById('callWith').innerText=host.name; document.getElementById('callWith2').innerText=host.name; showScreen('call');
+  try{ await supabaseClient.from('profiles').update({is_busy:true, is_online:true}).eq('id', currentUser.id); }catch(e){}
   const ph=document.getElementById('remotePlaceholder'); if(ph) ph.style.display='flex';
   var freeSec=parseInt(localStorage.getItem('frigurl_free_video_sec')||'0');
   var freeLbl=document.getElementById('callFreeVideo'); if(freeLbl) freeLbl.style.display = freeSec>0 ? 'block' : 'none';
@@ -527,6 +566,7 @@ function toggleMute(){ isMuted=!isMuted; if(lkRoom){ lkRoom.localParticipant.aud
 function toggleCamera(){ isCamOff=!isCamOff; if(lkRoom){ lkRoom.localParticipant.videoTrackPublications.forEach(p=>{ if(p.track){ if(isCamOff) p.track.mute(); else p.track.unmute(); } }); } }
 async function nextPerson(){ endCall(false); setTimeout(()=>startRandom(),300); }
 function endCall(goHome=true){
+  try{ if(supabaseClient && currentUser) supabaseClient.from('profiles').update({is_busy:false, is_online:true}).eq('id', currentUser.id); }catch(e){}
   var duration=Math.floor(callSeconds/60); clearInterval(callInterval);
   if(lkRoom){ try{ lkRoom.disconnect(); }catch(e){} lkRoom=null; }
   const rv=document.getElementById('remoteVideo'); if(rv) rv.srcObject=null;
