@@ -2,217 +2,174 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>FriGurl - Video Call, Meet Friends & Earn</title>
-<meta name="description" content="FriGurl - Meet new friends, video call hosts, buy coins, spin and win.">
-<script src="https://js.paystack.co/v1/inline.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.20.0.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FriGurl - Live Video Chat</title>
 <link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
 </head>
 <body>
-
-<!-- ================= TOP BAR ================= -->
-<div class="topbar">
-  <div class="logo" onclick="goTo('home')">Fri<span>Gurl</span></div>
-  <div class="top-right">
-    <button type="button" class="top-coin" onclick="goTo('wallet')">🪙 <span id="topCoins">250</span></button>
-    <button type="button" class="top-btn" onclick="goTo('notifications')">🔔 <span id="notifCount">0</span></button>
-    <button type="button" class="top-btn" onclick="goTo('profile')">👤</button>
-  </div>
+<div id="splash" class="screen active no-nav">
+<video class="bg-video" autoplay muted loop playsinline src="https://cdn.coverr.co/videos/coverr-woman-smiling-1234/1080p.mp4"></video>
+<div class="overlay-dim"></div>
+<div class="middle-down">
+<div class="logo-pill"><span style="color:#FF2E9A">Fri</span><span style="color:#FFD700">Gurl</span></div>
+<div class="subtitle">Live Video Chat - Real African Girls</div>
+<div class="auth-tabs">
+<div class="auth-tab active" onclick="switchAuthTab('email',this)">Email</div>
+<div class="auth-tab" onclick="switchAuthTab('google',this)">Google</div>
+<div class="auth-tab" onclick="switchAuthTab('fast',this)">Fast Login</div>
 </div>
-
-<!-- ================= LOGIN ================= -->
-<div id="screen-login" class="screen active">
-  <div class="login-box">
-    <div class="login-logo">Fri<span>Gurl</span></div>
-    <h1>Meet, Chat & Video Call</h1>
-    <p>Meet new friends, video call hosts, send gifts, spin and win coins.</p>
-    <div class="welcome-badge">🎁 New users get <b>250 Welcome Coins</b> FREE</div>
-    <input id="loginEmail" type="email" placeholder="Enter your email" autocomplete="email">
-    <input id="loginPass" type="password" placeholder="Create / Enter password (min 4)" autocomplete="current-password">
-    <input id="loginName" type="text" placeholder="Your name (for new account)">
-    <select id="loginGender">
-      <option value="female">I am Female</option>
-      <option value="male">I am Male</option>
-    </select>
-    <button type="button" class="btn-pink" onclick="handleFastLogin()">Login / Create Account</button>
-    <button type="button" class="btn-ghost" onclick="guestLogin()">Continue as Guest (250 Coins)</button>
-    <p class="small" style="margin-top:12px;">By continuing you agree to be kind and respectful. 18+ only for video calls.</p>
-  </div>
+<div class="auth-box" id="emailBox">
+<input class="input" id="emailInput" type="email" placeholder="Email address">
+<div class="pass-wrap"><input class="input" id="emailPassword" type="password" placeholder="Password"><button class="eye-btn" onclick="togglePass('emailPassword')">Eye</button></div>
+<button class="btn btn-gradient" onclick="handleEmailLogin()">Continue with Email</button>
+<div id="emailMsg" style="font-size:12px;margin-top:8px;text-align:center"></div>
 </div>
-
-<!-- ================= HOME / HOSTS ================= -->
-<div id="screen-home" class="screen">
-  <div class="home-head">
-    <h2>Online Hosts 🔥</h2>
-    <p>1 Minute Video = <b>200 Coins</b> • Tap any host to video call</p>
-    <div class="search-row">
-      <input id="hostSearch" type="text" placeholder="Search host by name..." oninput="renderHosts()">
-      <button type="button" class="btn-ghost" onclick="loadHosts()">Refresh</button>
-    </div>
-  </div>
-  <div class="tabs">
-    <button type="button" class="tab active" onclick="filterHosts('all',this)">All</button>
-    <button type="button" class="tab" onclick="filterHosts('female',this)">Female</button>
-    <button type="button" class="tab" onclick="filterHosts('male',this)">Male</button>
-    <button type="button" class="tab" onclick="filterHosts('online',this)">Online</button>
-  </div>
-  <div id="hostsGrid" class="hosts-grid"></div>
-  <div class="home-banner" onclick="goTo('wallet')">
-    <b>🪙 Need Coins?</b><br>
-    <span>Top up now - Pay with Card, Bank, USSD, Transfer via Paystack</span><br>
-    <small>1 Minute Video = 200 Coins</small>
-  </div>
-  <div class="home-banner2" onclick="goTo('spin')">
-    <b>🎡 Lucky Spin - Win Free Coins!</b><br>
-    <span>You have <span id="homeSpinChances">0</span> spin chances</span>
-  </div>
+<div class="auth-box" id="googleBox" style="display:none">
+<button class="btn btn-white" onclick="handleGoogleLogin()">Continue with Google</button>
 </div>
-
-<!-- ================= WALLET - COINS ================= -->
-<div id="screen-wallet" class="screen">
-  <div class="wallet-head">
-    <div class="wallet-coins-big">🪙 <span id="walletCoins">250</span> Coins</div>
-    <p><b>1 Minute Video = 200 Coins</b></p>
-    <p class="small">Pay securely with Paystack - Card, Bank, USSD, Bank Transfer, QR</p>
-    <p class="small">Every purchase = +1 Lucky Spin Chance 🎡</p>
-  </div>
-
-  <h3>Choose Coins to Buy - Tap Any Box</h3>
-  <div class="coin-grid">
-    <button type="button" class="coin-card" onclick="buyCoins(200,500)">
-      <div class="coin-amount">200 Coins</div>
-      <div class="coin-price">NGN 500</div>
-      <small>+ 1 Spin Chance</small>
-      <div class="coin-tag">Popular</div>
-    </button>
-    <button type="button" class="coin-card" onclick="buyCoins(500,1200)">
-      <div class="coin-amount">500 Coins</div>
-      <div class="coin-price">NGN 1,200</div>
-      <small>+ 1 Spin Chance</small>
-      <div class="coin-tag">Best Value</div>
-    </button>
-    <button type="button" class="coin-card" onclick="buyCoins(1000,2000)">
-      <div class="coin-amount">1,000 Coins</div>
-      <div class="coin-price">NGN 2,000</div>
-      <small>+ 1 Spin Chance</small>
-    </button>
-    <button type="button" class="coin-card" onclick="buyCoins(2500,5000)">
-      <div class="coin-amount">2,500 Coins</div>
-      <div class="coin-price">NGN 5,000</div>
-      <small>+ 1 Spin Chance</small>
-    </button>
-    <button type="button" class="coin-card" onclick="buyCoins(5000,9000)">
-      <div class="coin-amount">5,000 Coins</div>
-      <div class="coin-price">NGN 9,000</div>
-      <small>+ 1 Spin Chance</small>
-    </button>
-    <button type="button" class="coin-card" onclick="buyCoins(10000,15000)">
-      <div class="coin-amount">10,000 Coins</div>
-      <div class="coin-price">NGN 15,000</div>
-      <small>+ 1 Spin Chance</small>
-      <div class="coin-tag">VIP</div>
-    </button>
-  </div>
-
-  <div class="wallet-actions">
-    <button type="button" class="btn-pink" onclick="goTo('spin')">🎡 Go to Lucky Spin</button>
-    <button type="button" class="btn-ghost" onclick="goTo('home')">Back to Hosts</button>
-  </div>
-
-  <div class="wallet-info">
-    <b>How it works:</b><br>
-    1. Tap any coin box above<br>
-    2. Paystack popup will open<br>
-    3. Pay with Card / Bank / USSD<br>
-    4. Coins add instantly + 1 Spin Chance<br>
-    5. 1 Minute Video Call = 200 Coins
-  </div>
-
-  <h3>Coin History</h3>
-  <div id="coinHistory"><p class="small">No history yet.</p></div>
+<div class="auth-box" id="fastBox" style="display:none">
+<input class="input" id="fastName" placeholder="Your name">
+<button class="btn btn-gradient" onclick="handleFastLogin()">Start Fast Login</button>
 </div>
-
-<!-- ================= SPIN ================= -->
-<div id="screen-spin" class="screen">
-  <h2>🎡 Lucky Spin</h2>
-  <p>Spin Chances: <b><span id="spinChances">0</span></b></p>
-  <p class="small">Buy any coin pack to get +1 Spin Chance. Win up to 500 Coins!</p>
-  <div id="spinWheel" class="wheel">🎡</div>
-  <div id="spinPrizes" class="spin-prizes">
-    <span>10</span><span>20</span><span>50</span><span>100</span><span>200</span><span>500</span>
-  </div>
-  <button type="button" class="btn-pink" onclick="doSpin()">SPIN NOW</button>
-  <p id="spinResult"></p>
-  <button type="button" class="btn-ghost" onclick="goTo('wallet')">Buy Coins to Get Spin Chance</button>
-  <button type="button" class="btn-ghost" onclick="goTo('home')">Back to Home</button>
+<div class="divider"><span></span>OR<span></span></div>
+<button class="btn btn-outline" onclick="showScreen('login')">Login / Create Account</button>
+<div class="terms-text">By continuing you agree to our Terms and Privacy.<br>You must be 18+ to use FriGurl.</div>
 </div>
-
-<!-- ================= PROFILE ================= -->
-<div id="screen-profile" class="screen">
-  <h2>My Profile</h2>
-  <div class="profile-card">
-    <img id="profilePic" src="https://i.pravatar.cc/150" alt="Profile">
-    <h3 id="profileName">Guest</h3>
-    <p id="profileEmail">-</p>
-    <p id="profileGender">-</p>
-    <div class="profile-coins">Your Coins: <b><span id="profileCoins">250</span></b></div>
-    <p class="small">1 Minute Video = 200 Coins</p>
-    <input id="editName" type="text" placeholder="Change your name">
-    <button type="button" class="btn-pink" onclick="saveProfileName()">Save Name</button>
-  </div>
-  <button type="button" class="btn-pink" onclick="goTo('wallet')">Top Up Coins</button>
-  <button type="button" class="btn-ghost" onclick="goTo('spin')">Lucky Spin</button>
-  <button type="button" class="btn-ghost" onclick="logout()">Logout</button>
 </div>
-
-<!-- ================= NOTIFICATIONS ================= -->
-<div id="screen-notifications" class="screen">
-  <h2>Notifications</h2>
-  <div id="notifList"><p class="small">No notifications yet.</p></div>
-  <button type="button" class="btn-ghost" onclick="goTo('home')">Back to Home</button>
+<div id="login" class="screen no-nav">
+<div class="header"><b>Welcome to FriGurl</b></div>
+<div style="padding:16px">
+<h2>Login</h2>
+<p style="opacity:.8;font-size:13px;margin:6px 0 14px">Login to video chat with real girls. New user gets <b style="color:#FFD700">250 Coins FREE</b>.</p>
+<input class="input" id="loginEmail" type="email" placeholder="Email">
+<input class="input" id="loginPass" type="password" placeholder="Password">
+<button class="btn btn-gradient" onclick="handleLoginSubmit()">Login</button>
+<button class="btn btn-outline" onclick="handleSignupSubmit()">Create New Account</button>
+<button class="btn btn-outline" onclick="showScreen('splash')">Back</button>
+<div id="loginMsg" style="font-size:12px;margin-top:10px;text-align:center"></div>
 </div>
-
-<!-- ================= CALL ================= -->
-<div id="screen-call" class="screen">
-  <div class="call-top">
-    <b>Video Call with <span id="callHostName">Host</span></b>
-    <span>⏱ <span id="callTimer">00:00</span></span>
-  </div>
-  <div class="call-box">
-    <div id="remoteVideo" class="video-box big"><span>Host Video</span></div>
-    <div id="localVideo" class="video-box small"><span>You</span></div>
-  </div>
-  <div class="call-info">
-    <p>Coins: <b><span id="callCoins">250</span></b> • <b>200 Coins / Minute</b></p>
-    <p class="small">Call charges 200 Coins every 1 minute. If coins finish, call will end.</p>
-  </div>
-  <div class="gift-row">
-    <button type="button" onclick="sendGift(10,'❤️')">❤️ 10</button>
-    <button type="button" onclick="sendGift(50,'🌹')">🌹 50</button>
-    <button type="button" onclick="sendGift(100,'💎')">💎 100</button>
-    <button type="button" onclick="sendGift(200,'👑')">👑 200</button>
-  </div>
-  <div class="call-actions">
-    <button type="button" class="btn-ghost" onclick="toggleMic()">🎤 Mic</button>
-    <button type="button" class="btn-ghost" onclick="toggleCam()">📷 Camera</button>
-    <button type="button" class="btn-red" onclick="endCall()">End Call</button>
-  </div>
-  <button type="button" class="btn-ghost" onclick="goTo('wallet')">Top Up - I Need Coins</button>
 </div>
-
-<!-- ================= BOTTOM NAV ================= -->
-<div class="bottom-nav">
-  <button type="button" onclick="goTo('home')">🏠<span>Home</span></button>
-  <button type="button" onclick="goTo('wallet')">🪙<span>Wallet</span></button>
-  <button type="button" onclick="goTo('spin')">🎡<span>Spin</span></button>
-  <button type="button" onclick="goTo('notifications')">🔔<span>Alerts</span></button>
-  <button type="button" onclick="goTo('profile')">👤<span>Me</span></button>
+<div id="onboarding" class="screen no-nav">
+<div class="header"><b>Complete Your Profile</b></div>
+<div style="padding:16px;overflow-y:auto;flex:1">
+<div class="label">You Are</div>
+<div class="gender-grid" id="genderGrid">
+<div class="gender-opt" onclick="selectGender('Female',this)">Female</div>
+<div class="gender-opt" onclick="selectGender('Male',this)">Male</div>
+<div class="gender-opt" onclick="selectGender('Other',this)">Other</div>
 </div>
-
-<div id="toast"></div>
-
+<div class="label">Age</div>
+<input class="input" id="onAge" type="number" placeholder="Age (18+)">
+<div class="label">Country</div>
+<select class="input" id="onCountry">
+<option value="Nigeria">Nigeria</option>
+<option value="Ghana">Ghana</option>
+<option value="Kenya">Kenya</option>
+<option value="South Africa">South Africa</option>
+<option value="Cameroon">Cameroon</option>
+<option value="Ethiopia">Ethiopia</option>
+<option value="Egypt">Egypt</option>
+<option value="Morocco">Morocco</option>
+<option value="Uganda">Uganda</option>
+<option value="Tanzania">Tanzania</option>
+<option value="Zambia">Zambia</option>
+<option value="Zimbabwe">Zimbabwe</option>
+</select>
+<div class="label">Show Me</div>
+<div class="pref-grid">
+<div class="gender-opt active" onclick="selectPref('women',this)">Women</div>
+<div class="gender-opt" onclick="selectPref('men',this)">Men</div>
+<div class="gender-opt" onclick="selectPref('everyone',this)">Everyone</div>
+</div>
+<button class="btn btn-gradient" onclick="saveOnboarding()">Save and Continue</button>
+</div>
+</div>
+<div id="home" class="screen">
+<div class="home-top">
+<div style="display:flex;align-items:center;gap:8px"><div class="avatar" id="homeAvatar">F</div><div><div style="font-weight:800">Fri<span style="color:#FF2E9A">Gurl</span></div><div style="font-size:11px;opacity:.7" id="homeUserName">Welcome</div></div></div>
+<div style="display:flex;gap:8px;align-items:center"><div class="africa-pill" onclick="openRegionSheet()">Africa</div><div style="background:#FF2E9A;padding:7px 12px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer" onclick="showScreen('wallet')">Coins <span id="topCoins">250</span></div><div style="font-size:20px;cursor:pointer" onclick="showScreen('notifications')">Bell</div></div>
+</div>
+<div style="padding:6px 14px;display:flex;gap:12px"><div class="home-tab active" onclick="setHomeTab('hot',this)">Home</div><div id="tabFollowingBtn" onclick="setHomeTab('following',this)">My following</div></div>
+<div class="search-row"><input class="input" id="searchInput" placeholder="Search girls..." oninput="filterHosts()"><button class="btn btn-small btn-pink" onclick="filterHosts()">Search</button></div>
+<div class="grid" id="hostsGrid"></div>
+<button class="go-live-fab" onclick="showScreen('live')">Go Live</button>
+</div>
+<div id="live" class="screen">
+<div class="header"><b>Live</b><span style="margin-left:auto;cursor:pointer" onclick="showScreen('liveStudio')">Go Live</span></div>
+<div id="liveList" style="padding:12px;overflow-y:auto;flex:1"></div>
+</div>
+<div id="liveStudio" class="screen no-nav">
+<div class="header"><b>You Are Live</b><span style="margin-left:auto" id="liveTimer">00:00</span></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center;background:#000">Your Camera Preview</div>
+<div style="padding:14px;text-align:center">Diamonds <span id="liveDiamondsEl">0</span> - Viewers <span id="liveViewers">0</span></div>
+<button class="btn btn-pink" onclick="endLive()" style="margin:0 14px 14px">End Live</button>
+</div>
+<div id="watchLive" class="screen no-nav">
+<div class="header"><b id="watchHostName">Watching Live</b><span style="margin-left:auto;cursor:pointer" onclick="leaveWatchLive()">Close</span></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center;background:#000">Live Stream</div>
+<div style="padding:12px;display:flex;gap:8px;justify-content:center"><button class="btn btn-small btn-pink" onclick="sendGift(50)">Gift 50</button><button class="btn btn-small btn-pink" onclick="sendGift(100)">Gift 100</button><button class="btn btn-small btn-pink" onclick="sendGift(200)">Gift 200</button></div>
+</div>
+<div id="wallet" class="screen">
+<div class="header"><b>Wallet</b></div>
+<div style="padding:16px;overflow-y:auto;flex:1">
+<div class="card" style="text-align:center"><div style="font-size:32px;font-weight:900">Coins <span id="walletCoins">250</span></div><div style="font-size:13px;opacity:.8">Your Coins</div><div style="font-size:12px;color:#FFD700;margin-top:8px">1 Minute Video = 200 Coins - 1 Minute = 200 Coins</div></div>
+<div style="margin:14px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<button class="coin-card" onclick="buyCoins(200,500)"><b>200 Coins</b><br><small>N500</small></button>
+<button class="coin-card" onclick="buyCoins(500,1000)"><b>500 Coins</b><br><small>N1,000</small></button>
+<button class="coin-card" onclick="buyCoins(1200,2000)"><b>1200 Coins</b><br><small>N2,000</small></button>
+<button class="coin-card" onclick="buyCoins(3000,4500)"><b>3000 Coins</b><br><small>N4,500</small></button>
+<button class="coin-card" onclick="buyCoins(7000,9000)"><b>7000 Coins</b><br><small>N9,000</small></button>
+<button class="coin-card" onclick="buyCoins(15000,18000)"><b>15000 Coins</b><br><small>N18,000</small></button>
+</div>
+<button class="btn btn-outline" onclick="openSpinWheel()">Lucky Spin</button>
+<div style="margin-top:14px"><b>History</b><div id="coinHistory"></div></div>
+</div>
+</div>
+<div id="spin" class="screen">
+<div class="header"><b>Lucky Spin</b><span style="margin-left:auto;cursor:pointer" onclick="showScreen('wallet')">Back</span></div>
+<div style="padding:16px;text-align:center;overflow-y:auto;flex:1">
+<div>Chances: <b id="spinChancesEl">0</b></div>
+<div class="wheel-wrap-new"><div class="wheel-arrow">V</div><div class="wheel-circle-new" id="wheelCircle"></div><div class="wheel-center-new">SPIN</div></div>
+<button class="btn btn-gradient" onclick="doSpin()">SPIN NOW</button>
+<div id="spinResult" style="margin-top:12px;font-weight:700;color:#FFD700"></div>
+</div>
+</div>
+<div id="me" class="screen">
+<div class="profile-hero">
+<div style="display:flex;gap:14px;align-items:center"><div class="profile-avatar" id="profileAvatar">F</div><div><h3 id="profileName">User</h3><span class="age-badge" id="profileAge">18+</span><div style="font-size:12px;opacity:.8;margin-top:4px" id="profileCountry">Nigeria</div></div></div>
+<div style="margin-top:12px;background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.3);padding:10px;border-radius:12px;text-align:center">Coins <b id="meCoins">250</b> - Diamonds <b id="meDiamonds">0</b></div>
+</div>
+<div style="padding:12px;overflow-y:auto;flex:1">
+<div class="menu-row" onclick="showScreen('wallet')">My Wallet</div>
+<div class="menu-row" onclick="showScreen('spin')">Lucky Spin</div>
+<div class="menu-row" onclick="showScreen('notifications')">Notifications</div>
+<div class="menu-row" onclick="showScreen('support')">Support</div>
+<div class="menu-row" onclick="showScreen('info')">About FriGurl</div>
+<button class="btn btn-outline" onclick="logout()">Logout</button>
+</div>
+</div>
+<div id="chats" class="screen"><div class="header"><b>Chats</b></div><div id="chatList" style="overflow-y:auto;flex:1"></div></div>
+<div id="notifications" class="screen"><div class="header"><b>Notifications</b></div><div id="notifList" style="padding:12px;overflow-y:auto;flex:1"></div></div>
+<div id="support" class="screen"><div class="header"><b>Support</b></div><div style="padding:14px"><div class="support-cat" onclick="alert('For payment issues, contact support@frigurl.com')">Payment Issue</div><div class="support-cat" onclick="alert('For account issues, contact support@frigurl.com')">Account Issue</div><div class="support-cat" onclick="alert('For call issues, contact support@frigurl.com')">Call Issue</div></div></div>
+<div id="info" class="screen"><div class="header"><b>About</b></div><div style="padding:16px"><p>FriGurl - Live Video Chat with Real African Girls. 1 Minute = 200 Coins. New users get 250 Coins FREE.</p></div></div>
+<div id="call" class="screen no-nav">
+<div class="header"><b id="callHostName">Video Call</b><span style="margin-left:auto" id="callTimer">00:00</span></div>
+<div style="flex:1;background:#000;display:flex;align-items:center;justify-content:center">Remote Video</div>
+<div style="padding:12px;text-align:center">Coins: <b id="callCoinsEl">250</b> - <span id="callStatus">Connecting...</span></div>
+<div class="call-controls"><button class="ctrl" onclick="toggleMute()">Mic</button><button class="ctrl" onclick="toggleCam()">Cam</button><button class="ctrl red" onclick="endCall()">End</button></div>
+</div>
+<div id="match" class="screen"><div class="header"><b>Match</b></div><div style="padding:16px;text-align:center"><p>Find your match</p><button class="btn btn-gradient" onclick="randomMatch()">Random Match</button><div id="matchResult" style="margin-top:14px"></div></div></div>
+<div class="modal" id="regionModal"><div class="sheet"><b>Choose Region</b><div class="region-grid" id="regionGrid"></div><button class="btn btn-outline" onclick="closeRegionSheet()">Close</button></div></div>
+<div class="bottom-nav" id="globalNav">
+<div class="nav-item active" onclick="goTo('home',this)">Home</div>
+<div class="nav-item" onclick="goTo('live',this)">Live</div>
+<div class="nav-item" onclick="goTo('match',this)">Match</div>
+<div class="nav-item" onclick="goTo('chats',this)">Chats</div>
+<div class="nav-item" onclick="goTo('me',this)">Me</div>
+</div>
 <script src="config.js"></script>
 <script src="paystack.js"></script>
 <script src="app.js"></script>
