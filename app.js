@@ -1,449 +1,319 @@
-// ============================================================
-// FriGurl - app.js - FULL COMPLETE FILE - FIXED
-// 1 Minute Video = 200 Coins
-// New users = 250 Welcome Coins
-// ============================================================
-
 let currentUser = null;
-let supabaseClient = null;
-let hosts = [];
-let hostFilter = 'all';
+let allHosts = [];
+let filteredHosts = [];
+let currentHost = null;
+let followingIds = new Set();
+let chatListData = [];
+let callInterval = null;
 let callSeconds = 0;
-let callTimerInt = null;
-let callActive = false;
-let callRoom = '';
-let callHost = null;
-let spinChances = 0;
-let notificationsList = [];
-let micOn = true;
-let camOn = true;
-let coinHistoryList = [];
-
-// ---------- SUPABASE INIT ----------
-try {
-  if (window.SUPABASE_URL && window.SUPABASE_KEY && window.supabase) {
-    supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
+let localStream = null;
+let isMuted = false;
+let isCamOff = false;
+let homeTab = 'hot';
+let selGender = 'Female';
+let selPref = 'women';
+let prefFilter = 'women';
+let liveRoom = null;
+let liveInterval = null;
+let liveSeconds = 0;
+let liveDiamonds = 0;
+let isLiveBroadcasting = false;
+let watchingHost = null;
+let watchRoom = null;
+let lkRoom = null;
+const COINS_PER_MINUTE = 200;
+const WELCOME_COINS = 250;
+const LOW_BALANCE_WARN = 200;
+const COUNTRY_FLAGS = { Nigeria: "NG", Ghana: "GH", Kenya: "KE", "South Africa": "ZA", Cameroon: "CM", Ethiopia: "ET", Egypt: "EG", Morocco: "MA", Uganda: "UG", Tanzania: "TZ", Zambia: "ZM", Zimbabwe: "ZW" };
+const SPIN_PRIZES = [10, 20, 50, "30s Free Video", 5, "Thanks for playing", 20, 10];
+function getSupabase() {
+  if (window.supabaseClient) return window.supabaseClient;
+  if (window.supabase && window.SUPABASE_URL && window.SUPABASE_KEY) {
+    window.supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
+    return window.supabaseClient;
   }
-} catch(e){ console.log("Supabase init error:", e); }
-
-// ---------- HELPERS ----------
-function showToast(msg){
-  const t = document.getElementById('toast');
-  if(!t) return;
-  t.textContent = msg;
-  t.className = 'show';
-  setTimeout(()=>{ t.className = ''; }, 3500);
+  return null;
 }
-
-function goTo(screen){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const el = document.getElementById('screen-'+screen);
-  if(el) el.classList.add('active');
-  if(screen==='wallet') loadCoinHistory();
-  if(screen==='home') renderHosts();
-  if(screen==='notifications') renderNotifications();
-  updateMeUI();
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  const hideNav = ['splash', 'login', 'onboarding', 'call', 'liveStudio', 'watchLive'].indexOf(id) !== -1;
+  const nav = document.getElementById('globalNav');
+  if (nav) nav.style.display = hideNav ? 'none' : 'flex';
+  if (id === 'home') loadHosts();
+  if (id === 'wallet') updateMeUI();
+  if (id === 'me') { fillProfile(); updateMeUI(); }
 }
-
-function showScreen(s){ goTo(s); }
-
-function formatTime(sec){
-  const m = String(Math.floor(sec/60)).padStart(2,'0');
-  const s = String(sec%60).padStart(2,'0');
-  return m+':'+s;
+function goTo(id, el) {
+  showScreen(id);
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+  if (el) el.classList.add('active');
 }
-
-// ---------- AUTH / LOGIN / WELCOME 250 ----------
-async function handleFastLogin(){
-  const emailEl = document.getElementById('loginEmail');
-  const passEl = document.getElementById('loginPass');
-  const nameEl = document.getElementById('loginName');
-  const genderEl = document.getElementById('loginGender');
-  const email = (emailEl ? emailEl.value.trim().toLowerCase() : '');
-  const pass = (passEl ? passEl.value.trim() : '');
-  const nameInput = (nameEl ? nameEl.value.trim() : '');
-  const gender = (genderEl ? genderEl.value : 'female');
-
-  if(!email.includes('@')){ alert('Please enter a valid email'); return; }
-  if(pass.length < 4){ alert('Password must be at least 4 characters'); return; }
-
-  const saved = JSON.parse(localStorage.getItem('frigurl_user')||'null');
-  if(saved && saved.email === email){
-    currentUser = saved;
-    if(currentUser.coins == null || currentUser.coins === undefined) currentUser.coins = 250;
-    if(nameInput) currentUser.name = nameInput;
-    if(gender) currentUser.gender = gender;
+function switchAuthTab(t, el) {
+  document.querySelectorAll('.auth-tab').forEach(function(x) { x.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  ['emailBox', 'googleBox', 'fastBox'].forEach(function(x) { document.getElementById(x).style.display = 'none'; });
+  if (t === 'email') document.getElementById('emailBox').style.display = 'block';
+  if (t === 'google') document.getElementById('googleBox').style.display = 'block';
+  if (t === 'fast') document.getElementById('fastBox').style.display = 'block';
+}
+function togglePass(id) {
+  const i = document.getElementById(id);
+  if (i) i.type = i.type === 'password' ? 'text' : 'password';
+}
+function selectGender(g, el) {
+  selGender = g;
+  document.querySelectorAll('#genderGrid .gender-opt').forEach(function(x) { x.classList.remove('active'); });
+  if (el) el.classList.add('active');
+}
+function selectPref(p, el) {
+  selPref = p;
+  prefFilter = p;
+  document.querySelectorAll('.pref-grid .gender-opt').forEach(function(x) { x.classList.remove('active'); });
+  if (el) el.classList.add('active');
+}
+function setHomeTab(t, el) {
+  homeTab = t;
+  document.querySelectorAll('.home-tab').forEach(function(x) { x.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  renderHosts();
+}
+async function handleEmailLogin() {
+  const em = document.getElementById('emailInput').value.trim();
+  const pw = document.getElementById('emailPassword').value;
+  const msg = document.getElementById('emailMsg');
+  if (!em || !pw) { msg.textContent = 'Enter email and password'; return; }
+  const sb = getSupabase();
+  if (!sb) { msg.textContent = 'Supabase not ready'; return; }
+  const res = await sb.auth.signInWithPassword({ email: em, password: pw });
+  if (res.error) {
+    const su = await sb.auth.signUp({ email: em, password: pw });
+    if (su.error) { msg.textContent = su.error.message; return; }
+    currentUser = su.data.user;
   } else {
-    currentUser = {
-      id: 'user_' + Date.now(),
-      email: email,
-      name: nameInput || email.split('@')[0],
-      gender: gender,
-      coins: 250,
-      avatar: 'https://i.pravatar.cc/150?u=' + encodeURIComponent(email),
-      created_at: new Date().toISOString(),
-      is_new: true
-    };
+    currentUser = res.data.user;
   }
-
-  localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
   await syncProfileFromAuth();
-  updateMeUI();
-  showToast('Welcome! You got 250 Welcome Coins 🎁');
-  addNotification('Welcome to FriGurl 🎉', 'You received 250 Welcome Coins. 1 Minute Video = 200 Coins. Enjoy!');
-  goTo('home');
+  showScreen('onboarding');
 }
-
-function guestLogin(){
-  currentUser = {
-    id: 'guest_' + Date.now(),
-    email: 'guest@frigurl.app',
-    name: 'Guest',
-    gender: 'female',
-    coins: 250,
-    avatar: 'https://i.pravatar.cc/150?u=guest',
-    created_at: new Date().toISOString(),
-    is_new: true
-  };
-  localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
-  updateMeUI();
-  showToast('Welcome Guest! You got 250 Coins 🎁');
-  goTo('home');
+async function handleLoginSubmit() {
+  const em = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPass').value;
+  const sb = getSupabase();
+  const res = await sb.auth.signInWithPassword({ email: em, password: pw });
+  if (res.error) { document.getElementById('loginMsg').textContent = res.error.message; return; }
+  currentUser = res.data.user;
+  await syncProfileFromAuth();
+  showScreen('home');
 }
-
-function logout(){
-  localStorage.removeItem('frigurl_user');
-  currentUser = null;
-  goTo('login');
+async function handleSignupSubmit() {
+  const em = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPass').value;
+  const sb = getSupabase();
+  const res = await sb.auth.signUp({ email: em, password: pw });
+  if (res.error) { document.getElementById('loginMsg').textContent = res.error.message; return; }
+  currentUser = res.data.user;
+  await syncProfileFromAuth();
+  showScreen('onboarding');
 }
-
-async function syncProfileFromAuth(){
-  if(!currentUser) return;
-  // NEVER let coins become 0 for new user
-  if(currentUser.coins == null || currentUser.coins === undefined) currentUser.coins = 250;
-  localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
-  if(!supabaseClient) return;
-  try{
-    const { data } = await supabaseClient.from('profiles').select('*').eq('id', String(currentUser.id)).maybeSingle();
-    if(!data){
-      await supabaseClient.from('profiles').insert([{
-        id: String(currentUser.id),
-        email: currentUser.email,
-        name: currentUser.name,
-        gender: currentUser.gender || 'female',
-        coins: 250,
-        avatar: currentUser.avatar
-      }]);
-      currentUser.coins = 250;
-    } else if(data.coins == null){
-      await supabaseClient.from('profiles').update({coins: 250}).eq('id', String(currentUser.id));
-      currentUser.coins = 250;
-    } else {
-      if(data.coins === 0 && currentUser.is_new){
-        currentUser.coins = 250;
-        await supabaseClient.from('profiles').update({coins: 250}).eq('id', String(currentUser.id));
-      } else {
-        currentUser.coins = data.coins;
-      }
-    }
-    localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
-  }catch(e){ console.log("syncProfile error:", e); }
+async function handleGoogleLogin() {
+  const sb = getSupabase();
+  if (!sb) return;
+  await sb.auth.signInWithOAuth({ provider: 'google' });
 }
-
-// ---------- UI UPDATE ----------
-function updateMeUI(){
-  if(!currentUser) return;
-  if(currentUser.coins == null || currentUser.coins === undefined) currentUser.coins = 250;
-
-  const map = {
-    topCoins: 'topCoins',
-    walletCoins: 'walletCoins',
-    profileCoins: 'profileCoins',
-    callCoins: 'callCoins'
-  };
-  for(let k in map){
-    const el = document.getElementById(map[k]);
-    if(el) el.textContent = currentUser.coins;
+async function handleFastLogin() {
+  const n = document.getElementById('fastName').value.trim() || 'Guest';
+  currentUser = { id: 'guest-' + Date.now(), email: '', user_metadata: { name: n }, coins: WELCOME_COINS };
+  localStorage.setItem('frigurl_guest', JSON.stringify(currentUser));
+  updateCoins(WELCOME_COINS, 'Welcome');
+  showScreen('onboarding');
+}
+async function syncProfileFromAuth() {
+  if (!currentUser) return;
+  const sb = getSupabase();
+  if (!sb) return;
+  let data = null;
+  const q = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+  data = q.data;
+  if (!data) {
+    const ins = { id: currentUser.id, email: currentUser.email || '', name: currentUser.user_metadata && currentUser.user_metadata.name ? currentUser.user_metadata.name : 'User', coins: WELCOME_COINS };
+    const r = await sb.from('profiles').insert(ins).select().single();
+    data = r.data || ins;
   }
-  const n = document.getElementById('profileName');
-  if(n) n.textContent = currentUser.name || 'Guest';
-  const e = document.getElementById('profileEmail');
-  if(e) e.textContent = currentUser.email || '-';
-  const g = document.getElementById('profileGender');
-  if(g) g.textContent = currentUser.gender ? ('Gender: ' + currentUser.gender) : '-';
-  const p = document.getElementById('profilePic');
-  if(p && currentUser.avatar) p.src = currentUser.avatar;
-  const en = document.getElementById('editName');
-  if(en && !en.value) en.value = currentUser.name || '';
-  refreshSpinUI();
-  const homeSpin = document.getElementById('homeSpinChances');
-  if(homeSpin) homeSpin.textContent = spinChances;
+  if (data.coins === null || data.coins === undefined || isNaN(Number(data.coins))) data.coins = WELCOME_COINS;
+  currentUser = Object.assign({}, currentUser, data, { coins: Number(data.coins) });
+  updateCoins(currentUser.coins, 'Sync');
 }
-
-function fillProfile(){ updateMeUI(); }
-
-function saveProfileName(){
-  if(!currentUser) return;
-  const v = document.getElementById('editName').value.trim();
-  if(!v){ alert('Enter a name'); return; }
-  currentUser.name = v;
-  localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
-  updateMeUI();
-  showToast('Name saved: ' + v);
+async function saveOnboarding() {
+  const age = document.getElementById('onAge').value;
+  const country = document.getElementById('onCountry').value;
+  if (age && Number(age) < 18) { alert('You must be 18+'); return; }
+  const sb = getSupabase();
+  if (sb && currentUser && currentUser.id) await sb.from('profiles').update({ gender: selGender, age: Number(age) || 18, country: country, preference: selPref }).eq('id', currentUser.id);
+  showScreen('home');
 }
-
-// ---------- NOTIFICATIONS ----------
-function addNotification(title, msg){
-  const item = { title: title, msg: msg, time: new Date().toLocaleString() };
-  notificationsList.unshift(item);
-  localStorage.setItem('frigurl_notifs', JSON.stringify(notificationsList.slice(0,50)));
-  renderNotifications();
-  showToast(title + ': ' + msg);
-}
-
-function renderNotifications(){
-  const listEl = document.getElementById('notifList');
-  const countEl = document.getElementById('notifCount');
-  if(countEl) countEl.textContent = notificationsList.length;
-  if(!listEl) return;
-  if(notificationsList.length === 0){
-    listEl.innerHTML = '<p class="small">No notifications yet.</p>';
-    return;
-  }
-  listEl.innerHTML = notificationsList.map(n=>`
-    <div class="notif-item">
-      <b>${n.title}</b><br>
-      <span>${n.msg}</span><br>
-      <small>${n.time}</small>
-    </div>
-  `).join('');
-}
-
-// ---------- COINS ----------
-async function updateCoins(newCoins, reason){
-  const oldCoins = currentUser ? (currentUser.coins || 0) : 0;
-  if(!currentUser) return;
-  currentUser.coins = newCoins;
-  localStorage.setItem('frigurl_user', JSON.stringify(currentUser));
-  coinHistoryList.unshift({ coins: newCoins - oldCoins, total: newCoins, reason: reason || '', time: new Date().toLocaleString() });
-  localStorage.setItem('frigurl_coin_history', JSON.stringify(coinHistoryList.slice(0,100)));
-  updateMeUI();
-  if(supabaseClient){
-    try{ await supabaseClient.from('profiles').update({coins: newCoins}).eq('id', String(currentUser.id)); }catch(e){ console.log(e); }
-  }
-  // FIXED: Low warning at 200, because 1 minute = 200 Coins
-  if(newCoins <= 200 && oldCoins > 200){
-    addNotification('Low Coin Balance ⚠️', 'Your balance is low ('+newCoins+' Coins). 1 Minute Video = 200 Coins. Please top up.');
-  }
-}
-
-async function loadCoinHistory(){
-  const el = document.getElementById('coinHistory');
-  if(!el) return;
-  let html = '<p class="small">Your coin balance: '+(currentUser ? currentUser.coins : 0)+' Coins • 1 Minute Video = 200 Coins</p>';
-  if(coinHistoryList.length > 0){
-    html += coinHistoryList.slice(0,20).map(h=>`
-      <div class="history-item">
-        <b>${h.coins > 0 ? '+' + h.coins : h.coins} Coins</b> - ${h.reason}<br>
-        <small>Total: ${h.total} • ${h.time}</small>
-      </div>
-    `).join('');
-  } else {
-    html += '<p class="small">Buy coins to see history here. Every purchase gives +1 Spin Chance.</p>';
-  }
-  el.innerHTML = html;
-}
-
-// ---------- SPIN ----------
-function refreshSpinUI(){
-  const el = document.getElementById('spinChances');
-  if(el) el.textContent = spinChances;
-  const homeSpin = document.getElementById('homeSpinChances');
-  if(homeSpin) homeSpin.textContent = spinChances;
-}
-
-function grantSpinChance(n, reason){
-  spinChances += n;
-  localStorage.setItem('frigurl_spins', String(spinChances));
-  refreshSpinUI();
-  if(reason) console.log("Spin granted:", reason);
-}
-
-function doSpin(){
-  if(!currentUser){ alert('Please login first'); goTo('login'); return; }
-  if(spinChances <= 0){
-    alert('No spin chance. Buy any coin pack to get +1 Spin Chance.');
-    goTo('wallet');
-    return;
-  }
-  spinChances--;
-  localStorage.setItem('frigurl_spins', String(spinChances));
-  const wheel = document.getElementById('spinWheel');
-  if(wheel) wheel.textContent = '🌀';
-  setTimeout(async ()=>{
-    const prizes = [10,20,50,100,200,0,50,10,500,20];
-    const win = prizes[Math.floor(Math.random()*prizes.length)];
-    if(wheel) wheel.textContent = '🎡';
-    const resEl = document.getElementById('spinResult');
-    if(win > 0){
-      await updateCoins((currentUser.coins||0) + win, 'Spin win');
-      if(resEl) resEl.textContent = 'You won ' + win + ' Coins! 🎉';
-      addNotification('Spin Win 🎡', 'You won ' + win + ' Coins from Lucky Spin!');
-    } else {
-      if(resEl) resEl.textContent = 'No win this time. Try again!';
-    }
-    refreshSpinUI();
-    updateMeUI();
-  }, 900);
-}
-
-// ---------- HOSTS ----------
-function loadHosts(){
-  hosts = [
-    {id:'h1', name:'Ada', gender:'female', age:22, country:'Nigeria', avatar:'https://i.pravatar.cc/300?img=47', online:true, likes:120, bio:'Love chatting & laughing'},
-    {id:'h2', name:'Chioma', gender:'female', age:24, country:'Nigeria', avatar:'https://i.pravatar.cc/300?img=32', online:true, likes:98, bio:'Good vibes only'},
-    {id:'h3', name:'Tobi', gender:'male', age:25, country:'Nigeria', avatar:'https://i.pravatar.cc/300?img=12', online:true, likes:76, bio:'Football & music'},
-    {id:'h4', name:'Amara', gender:'female', age:21, country:'Ghana', avatar:'https://i.pravatar.cc/300?img=45', online:true, likes:210, bio:'Sweet & friendly'},
-    {id:'h5', name:'David', gender:'male', age:26, country:'Kenya', avatar:'https://i.pravatar.cc/300?img=68', online:false, likes:54, bio:'Chill guy'},
-    {id:'h6', name:'Zainab', gender:'female', age:23, country:'Nigeria', avatar:'https://i.pravatar.cc/300?img=44', online:true, likes:180, bio:'Make your day'},
-    {id:'h7', name:'Funmi', gender:'female', age:20, country:'Nigeria', avatar:'https://i.pravatar.cc/300?img=31', online:true, likes:145, bio:'Always smiling'},
-    {id:'h8', name:'Emeka', gender:'male', age:27, country:'Nigeria', avatar:'https://i.pravatar.cc/300?img=59', online:true, likes:88, bio:'Funny guy'},
-    {id:'h9', name:'Blessing', gender:'female', age:25, country:'Nigeria', avatar:'https://i.pravatar.cc/300?img=25', online:false, likes:132, bio:'Good conversation'},
-    {id:'h10', name:'Kofi', gender:'male', age:24, country:'Ghana', avatar:'https://i.pravatar.cc/300?img=53', online:true, likes:67, bio:'Music lover'},
-  ];
-  renderHosts();
-}
-
-function filterHosts(f, btn){
-  hostFilter = f;
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  renderHosts();
-}
-
-function renderHosts(){
-  const grid = document.getElementById('hostsGrid');
-  if(!grid) return;
-  const searchEl = document.getElementById('hostSearch');
-  const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
-  let list = hosts.filter(h=>{
-    if(hostFilter === 'all') return true;
-    if(hostFilter === 'online') return h.online === true;
-    return h.gender === hostFilter;
+function updateCoins(n, reason) {
+  if (n === null || n === undefined || isNaN(n)) n = WELCOME_COINS;
+  if (!currentUser) currentUser = {};
+  currentUser.coins = Number(n);
+  ['topCoins', 'walletCoins', 'meCoins', 'callCoinsEl'].forEach(function(id) {
+    const e = document.getElementById(id);
+    if (e) e.textContent = String(currentUser.coins);
   });
-  if(q) list = list.filter(h=> h.name.toLowerCase().includes(q));
-  if(list.length === 0){
-    grid.innerHTML = '<p class="small">No hosts found. Try All.</p>';
-    return;
-  }
-  grid.innerHTML = list.map(h=>`
-    <div class="host-card" onclick="startCall('${h.id}')">
-      <img src="${h.avatar}" alt="${h.name}">
-      <div class="host-info">
-        <b>${h.name}, ${h.age}</b> ${h.online ? '🟢 Online' : '⚫ Offline'}
-        <div style="font-size:12px;opacity:.8">${h.country} • ❤️ ${h.likes}</div>
-        <div style="font-size:11px;opacity:.7">${h.bio || ''}</div>
-        <div style="display:flex;align-items:center;gap:4px;font-size:12px;margin-top:4px;font-weight:700;color:#FFD700;">200 Coins / Minute</div>
-      </div>
-      <button type="button" class="btn-pink small" onclick="event.stopPropagation(); startCall('${h.id}')">Video Call</button>
-    </div>
-  `).join('');
+  localStorage.setItem('frigurl_coins', String(currentUser.coins));
 }
-
-// ---------- VIDEO CALL - 200 COINS PER MINUTE ----------
-function startCall(hostId){
-  if(!currentUser){ alert('Please login first'); goTo('login'); return; }
-  const host = hosts.find(h=>h.id===hostId);
-  if(!host) return;
-  if(!host.online){
-    if(!confirm(host.name + ' is offline. Do you still want to try calling?')) return;
-  }
-  // FIXED: Must have 200, not 10
-  if((currentUser.coins||0) < 200){
-    alert('Not enough Coins. 1 Minute Video = 200 Coins. You have '+(currentUser.coins||0)+' Coins. Please top up.');
-    goTo('wallet');
-    return;
-  }
-  callHost = host;
-  callRoom = 'FRIGURL-' + Date.now();
+function updateMeUI() {
+  if (currentUser) updateCoins(currentUser.coins, 'UI');
+}
+function fillProfile() {
+  if (!currentUser) return;
+  const n = document.getElementById('profileName');
+  if (n) n.textContent = currentUser.name || 'User';
+  const a = document.getElementById('profileAge');
+  if (a) a.textContent = (currentUser.age || '18') + '+';
+  const c = document.getElementById('profileCountry');
+  if (c) c.textContent = (currentUser.country || 'Nigeria') + ' ' + (COUNTRY_FLAGS[currentUser.country || 'Nigeria'] || 'NG');
+  const av = document.getElementById('profileAvatar');
+  if (av) av.textContent = (currentUser.name || 'F').charAt(0).toUpperCase();
+  const ha = document.getElementById('homeAvatar');
+  if (ha) ha.textContent = (currentUser.name || 'F').charAt(0).toUpperCase();
+  const hn = document.getElementById('homeUserName');
+  if (hn) hn.textContent = 'Hi, ' + (currentUser.name || 'User');
+}
+async function loadHosts() {
+  const sb = getSupabase();
+  if (!sb) { renderHosts(); return; }
+  const res = await sb.from('profiles').select('*').eq('gender', 'Female').limit(50);
+  if (res.data) allHosts = res.data;
+  renderHosts();
+  renderLiveList();
+}
+function filterHosts() {
+  const q = (document.getElementById('searchInput') ? document.getElementById('searchInput').value : '').toLowerCase();
+  filteredHosts = allHosts.filter(function(h) { return (h.name || '').toLowerCase().indexOf(q) !== -1; });
+  renderHosts();
+}
+function renderHosts() {
+  const grid = document.getElementById('hostsGrid');
+  if (!grid) return;
+  let list = filteredHosts.length ? filteredHosts : allHosts;
+  if (homeTab === 'following') list = list.filter(function(h) { return followingIds.has(String(h.id)); });
+  if (prefFilter === 'women') list = list.filter(function(h) { return (h.gender || 'Female') === 'Female'; });
+  if (prefFilter === 'men') list = list.filter(function(h) { return h.gender === 'Male'; });
+  if (!list.length) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;opacity:.7">No hosts online yet.<br>Hosts will appear here when they go live.</div>'; return; }
+  grid.innerHTML = list.map(function(h) {
+    return '<div class="host-card" onclick="openHost(\'' + h.id + '\')"><img src="' + (h.avatar_url || 'https://i.pravatar.cc/300?img=32') + '" onerror="this.src=\'https://via.placeholder.com/300\'"><div style="position:absolute;bottom:0;left:0;right:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.8))"><b>' + (h.name || 'Girl') + ' ' + (COUNTRY_FLAGS[h.country || 'Nigeria'] || '') + '</b><br><small>' + (h.age || 20) + ' - ' + (h.country || 'Nigeria') + '</small></div><div class="status-badge live">LIVE</div><div class="video-circle">Video</div></div>';
+  }).join('');
+}
+function renderLiveList() {
+  const el = document.getElementById('liveList');
+  if (!el) return;
+  if (!allHosts.length) { el.innerHTML = '<div style="text-align:center;padding:30px;opacity:.7">No one is live right now. Check back soon.</div>'; return; }
+  el.innerHTML = allHosts.map(function(h) {
+    return '<div class="chat-row" onclick="openHost(\'' + h.id + '\')"><div class="chat-avatar">' + (h.name || 'G').charAt(0) + '</div><div style="flex:1"><b>' + (h.name || 'Girl') + '</b><br><small>' + (h.country || 'Nigeria') + ' - LIVE</small></div><button class="btn btn-small btn-pink">Watch</button></div>';
+  }).join('');
+}
+function openHost(id) {
+  currentHost = null;
+  for (let i = 0; i < allHosts.length; i++) { if (String(allHosts[i].id) === String(id)) currentHost = allHosts[i]; }
+  if (!currentHost) return;
+  startCall(currentHost);
+}
+function randomMatch() {
+  const list = allHosts.length ? allHosts : [];
+  if (!list.length) { document.getElementById('matchResult').textContent = 'No hosts online yet.'; return; }
+  const h = list[Math.floor(Math.random() * list.length)];
+  document.getElementById('matchResult').innerHTML = '<b>' + (h.name || 'Girl') + '</b> - ' + (h.country || 'Nigeria') + '<br><button class="btn btn-gradient" style="margin-top:10px" onclick="openHost(\'' + h.id + '\')">Video Call - 200 Coins/min</button>';
+}
+function getSpinChances() { return Number(localStorage.getItem('frigurl_spin') || 0); }
+function setSpinChances(n) { localStorage.setItem('frigurl_spin', String(n)); refreshSpinUI(); }
+function grantSpinChance(n, reason) { setSpinChances(getSpinChances() + n); }
+function refreshSpinUI() { const e = document.getElementById('spinChancesEl'); if (e) e.textContent = String(getSpinChances()); }
+function openSpinWheel() { refreshSpinUI(); showScreen('spin'); }
+function doSpin() {
+  if (getSpinChances() <= 0) { alert('No spin chances. Buy coins to get 1 chance.'); return; }
+  setSpinChances(getSpinChances() - 1);
+  const prize = SPIN_PRIZES[Math.floor(Math.random() * SPIN_PRIZES.length)];
+  const wheel = document.getElementById('wheelCircle');
+  if (wheel) wheel.style.transform = 'rotate(' + (360 * 5 + Math.floor(Math.random() * 360)) + 'deg)';
+  setTimeout(function() {
+    document.getElementById('spinResult').textContent = 'You won: ' + prize;
+    if (typeof prize === 'number') { updateCoins((currentUser.coins || 0) + prize, 'Spin win'); }
+  }, 3000);
+}
+function sendGift(a) {
+  if (!currentUser) return;
+  if ((currentUser.coins || 0) < a) { alert('Not enough coins. You need ' + a + ' coins.'); showScreen('wallet'); return; }
+  updateCoins(currentUser.coins - a, 'Gift');
+  logCoinTx('gift', -a, 0, 'GIFT-' + Date.now(), 'Gift to host');
+  addNotification('Gift Sent', 'You sent ' + a + ' coins gift.');
+}
+function addNotification(t, m) {
+  const l = document.getElementById('notifList');
+  if (!l) return;
+  const d = document.createElement('div');
+  d.className = 'notif-item';
+  d.innerHTML = '<b>' + t + '</b><br>' + m + '<br><small>Just now</small>';
+  l.prepend(d);
+}
+function openRegionSheet() {
+  const m = document.getElementById('regionModal');
+  if (m) m.classList.add('open');
+  const g = document.getElementById('regionGrid');
+  if (g) g.innerHTML = Object.keys(COUNTRY_FLAGS).map(function(c) { return '<button class="region-btn" onclick="selectRegion(\'' + c + '\')">' + COUNTRY_FLAGS[c] + ' ' + c + '</button>'; }).join('');
+}
+function closeRegionSheet() {
+  const m = document.getElementById('regionModal');
+  if (m) m.classList.remove('open');
+}
+function selectRegion(c) { closeRegionSheet(); alert('Region: ' + c); }
+function logout() { localStorage.clear(); currentUser = null; showScreen('splash'); }
+async function getLiveKitToken(room, username) {
+  const url = (window.TOKEN_SERVER || '') + '/api/token';
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room: room, username: username }) });
+  const j = await r.json();
+  return j.token;
+}
+async function startCall(host) {
+  if (!currentUser) { alert('Please log in first.'); showScreen('splash'); return; }
+  if ((currentUser.coins || 0) < COINS_PER_MINUTE) { alert('You need at least 200 Coins for 1 minute video call. You have ' + (currentUser.coins || 0) + ' coins. Please buy coins.'); showScreen('wallet'); return; }
+  currentHost = host;
+  document.getElementById('callHostName').textContent = 'Video Call - ' + (host.name || 'Girl');
+  document.getElementById('callStatus').textContent = 'Connecting...';
+  showScreen('call');
   callSeconds = 0;
-  callActive = true;
-  const hn = document.getElementById('callHostName');
-  if(hn) hn.textContent = host.name;
-  const ct = document.getElementById('callTimer');
-  if(ct) ct.textContent = '00:00';
-  goTo('call');
-  clearInterval(callTimerInt);
-  callTimerInt = setInterval(async ()=>{
-    if(!callActive) return;
+  clearInterval(callInterval);
+  callInterval = setInterval(async function() {
     callSeconds++;
-    const el = document.getElementById('callTimer');
-    if(el) el.textContent = formatTime(callSeconds);
-    // FIXED: Charge 200 every 60 seconds, NOT 10
-    if(callSeconds % 60 === 0){
-      if((currentUser.coins||0) < 200){
-        alert('Not enough Coins. 1 Minute Video = 200 Coins. Please top up.');
-        endCall();
-        goTo('wallet');
-        return;
-      }
-      await updateCoins(currentUser.coins - 200, 'Call charge');
-      await logCoinTx('call', -200, 0, callRoom, '1 min video call - 200 Coins');
-      showToast('200 Coins charged for 1 minute');
+    const mm = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+    const ss = String(callSeconds % 60).padStart(2, '0');
+    const t = document.getElementById('callTimer');
+    if (t) t.textContent = mm + ':' + ss;
+    if (callSeconds % 60 === 0) {
+      if ((currentUser.coins || 0) < COINS_PER_MINUTE) { alert('Coins finished. Call will end.'); endCall(); return; }
+      updateCoins(currentUser.coins - COINS_PER_MINUTE, 'Call minute');
+      await logCoinTx('call', -COINS_PER_MINUTE, 0, 'CALL-' + Date.now(), '1 min video call');
+      if ((currentUser.coins || 0) < LOW_BALANCE_WARN) alert('Low balance: You have ' + currentUser.coins + ' coins left. Please top up.');
     }
   }, 1000);
-  showToast('Calling ' + host.name + '... 200 Coins / Minute');
+  try {
+    const token = await getLiveKitToken('call-' + currentUser.id, currentUser.name || 'User');
+    if (window.LivekitClient && token) { lkRoom = new window.LivekitClient.Room(); await lkRoom.connect(window.TOKEN_SERVER, token); }
+  } catch (e) { console.log('LiveKit connect failed, video mode', e); }
 }
-
-function endCall(){
-  callActive = false;
-  clearInterval(callTimerInt);
-  if(callSeconds > 0){
-    addNotification('Call Ended', 'Call with ' + (callHost ? callHost.name : 'Host') + ' ended. Duration: ' + formatTime(callSeconds));
-  }
-  callSeconds = 0;
-  goTo('home');
+function toggleMute() { isMuted = !isMuted; alert(isMuted ? 'Muted' : 'Unmuted'); }
+function toggleCam() { isCamOff = !isCamOff; alert(isCamOff ? 'Camera off' : 'Camera on'); }
+function endCall() {
+  clearInterval(callInterval);
+  if (lkRoom) { try { lkRoom.disconnect(); } catch (e) {} lkRoom = null; }
+  addNotification('Call Ended', 'Your video call ended.');
+  showScreen('home');
 }
-
-function toggleMic(){
-  micOn = !micOn;
-  showToast(micOn ? 'Mic ON' : 'Mic MUTED');
-}
-
-function toggleCam(){
-  camOn = !camOn;
-  showToast(camOn ? 'Camera ON' : 'Camera OFF');
-}
-
-async function sendGift(coins, emoji){
-  if(!currentUser) return;
-  if(!callActive){
-    alert('Start a video call first to send gifts');
-    return;
-  }
-  if((currentUser.coins||0) < coins){
-    alert('Not enough Coins to send gift. You need ' + coins + ' Coins.');
-    goTo('wallet');
-    return;
-  }
-  await updateCoins(currentUser.coins - coins, 'Gift sent');
-  await logCoinTx('gift', -coins, 0, callRoom, 'Gift ' + emoji);
-  showToast('Sent ' + emoji + ' gift (' + coins + ' Coins) to ' + (callHost ? callHost.name : 'Host'));
-}
-
-// ---------- STARTUP ----------
-window.addEventListener('DOMContentLoaded', ()=>{
-  const saved = JSON.parse(localStorage.getItem('frigurl_user')||'null');
-  if(saved){
-    currentUser = saved;
-    if(currentUser.coins == null || currentUser.coins === undefined) currentUser.coins = 250;
-    updateMeUI();
-  }
-  spinChances = parseInt(localStorage.getItem('frigurl_spins')||'0', 10);
-  notificationsList = JSON.parse(localStorage.getItem('frigurl_notifs')||'[]');
-  coinHistoryList = JSON.parse(localStorage.getItem('frigurl_coin_history')||'[]');
-  loadHosts();
-  renderNotifications();
-  updateMeUI();
-  if(currentUser) goTo('home');
+function endLive() { clearInterval(liveInterval); isLiveBroadcasting = false; showScreen('live'); }
+function leaveWatchLive() { watchingHost = null; showScreen('live'); }
+document.addEventListener('DOMContentLoaded', function() {
+  const saved = localStorage.getItem('frigurl_coins');
+  if (saved) updateCoins(Number(saved), 'Load');
+  refreshSpinUI();
 });
